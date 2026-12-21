@@ -312,7 +312,7 @@ export default function SubscriptionPaymentPage() {
     try {
       const [subscriptionProducts, oneTimeProducts] = await Promise.all([
         loadNativeStoreProducts(),
-        loadNativeOneTimeProducts(),
+        usesAndroidStore ? loadNativeOneTimeProducts() : Promise.resolve([]),
       ])
       setNativeProducts(subscriptionProducts)
       setNativeOneTimeProducts(oneTimeProducts)
@@ -321,7 +321,7 @@ export default function SubscriptionPaymentPage() {
     } finally {
       setIsNativeCatalogLoaded(true)
     }
-  }, [guestTrialPlan, isAuthenticated, usesNativeStore])
+  }, [guestTrialPlan, isAuthenticated, usesAndroidStore, usesNativeStore])
 
   useEffect(() => {
     void loadNativeCatalog()
@@ -1293,7 +1293,7 @@ export default function SubscriptionPaymentPage() {
                 Manage Subscription
               </button>
             </div>
-            {nativeOneTimeProducts.length > 0 ? (
+            {usesAndroidStore && nativeOneTimeProducts.length > 0 ? (
               <section className="android-one-time-products" aria-label="App store one-time products">
                 <h2>{usesAndroidStore ? 'Google Play' : 'App Store'} One-Time Access</h2>
                 <p>Purchase permanent access to one feature category. An active subscription includes all categories.</p>

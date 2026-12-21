@@ -134,6 +134,7 @@ describe('SubscriptionPaymentPage native billing', () => {
     expect(screen.queryByRole('heading', { name: 'Choose Payment Channel' })).toBeNull()
     expect(screen.queryByText(/PayMongo|PayPal|GCash|Maya/i)).toBeNull()
     await waitFor(() => expect(nativeBillingMocks.loadNativeStoreProducts).toHaveBeenCalledTimes(1))
+    expect(nativeBillingMocks.loadNativeOneTimeProducts).not.toHaveBeenCalled()
   })
 
   it('shows Android subscriptions and four non-consumable one-time products', async () => {
@@ -196,7 +197,7 @@ describe('SubscriptionPaymentPage native billing', () => {
     expect(await screen.findByText('Reports Access is now available.')).toBeTruthy()
   })
 
-  it('shows and purchases an iOS Reports non-consumable product', async () => {
+  it('does not load or show one-time products on iOS', async () => {
     nativeBillingMocks.loadNativeOneTimeProducts.mockResolvedValue([{
       mapping: {
         id: 40,
@@ -226,11 +227,9 @@ describe('SubscriptionPaymentPage native billing', () => {
       </MemoryRouter>,
     )
 
-    const oneTimeSection = await screen.findByRole('region', { name: 'App store one-time products' })
-    expect(within(oneTimeSection).getByRole('heading', { name: 'App Store One-Time Access' })).toBeTruthy()
-    fireEvent.click(within(oneTimeSection).getByRole('button', { name: 'Buy reports' }))
-
-    await waitFor(() => expect(nativeBillingMocks.purchaseNativeOneTimeProduct).toHaveBeenCalledTimes(1))
-    expect(await screen.findByText('Reports Access is now available.')).toBeTruthy()
+    await screen.findByRole('button', { name: 'Subscribe with Apple' })
+    expect(nativeBillingMocks.loadNativeOneTimeProducts).not.toHaveBeenCalled()
+    expect(screen.queryByRole('region', { name: 'App store one-time products' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Buy reports' })).toBeNull()
   })
 })
