@@ -35,30 +35,37 @@ const PROTECTION_TOPICS: ProtectionTopic[] = [
   {
     id: 'retirement',
     label: 'Retirement',
-    heading: 'Retirement Protection',
+    heading: 'Retirement',
     description: 'Build a retirement plan that protects long-term income, independence, and quality of life.',
     points: ['Set a target retirement age and income.', 'Account for inflation, healthcare, and longevity.', 'Review savings and protection gaps regularly.'],
   },
   {
     id: 'medium-long-term-goals',
     label: 'Medium to Long-Term Goals',
-    heading: 'Protection for Medium to Long-Term Goals',
+    heading: 'Medium to Long-Term Goals',
     description: 'Keep major financial goals on track through changing income, health, and family circumstances.',
     points: ['Define each goal amount and target date.', 'Separate essential goals from flexible goals.', 'Align savings and protection with the planning horizon.'],
   },
   {
     id: 'critical-illness',
     label: 'Savings for Critical Illness',
-    heading: 'Savings for Critical Illness',
+    heading: 'Savings Due to Critical Illness and Hospitalization',
     description: 'Prepare funds for treatment, recovery, and income interruption without exhausting core savings.',
     points: ['Estimate medical and recovery expenses.', 'Maintain accessible emergency reserves.', 'Assess whether critical illness coverage closes the funding gap.'],
   },
   {
     id: 'estate-conversion',
-    label: 'Estate Conversion',
-    heading: 'Estate Conversion',
+    label: 'Estate Conservation',
+    heading: 'Estate Conservation',
     description: 'Plan how assets can be converted into timely liquidity for taxes, obligations, and beneficiaries.',
     points: ['Identify assets that may be difficult to liquidate.', 'Estimate estate taxes and settlement costs.', 'Prepare liquidity that can reach beneficiaries when needed.'],
+  },
+  {
+    id: 'equalizer',
+    label: 'Equalizer',
+    heading: 'Equalizer',
+    description: 'Plan how financial support and inheritance can be balanced fairly among beneficiaries with different needs.',
+    points: ['Review the assets intended for each beneficiary.', 'Identify differences in liquidity, value, and timing.', 'Prepare additional protection to balance the intended legacy.'],
   },
 ]
 
@@ -225,6 +232,491 @@ function ProtectionCalculator() {
 
       <p className="protection-calculator-footer">I can help you support your family&apos;s protection needs.</p>
       <small className="protection-calculator-required">* Required fields for the Protection Calculator</small>
+    </section>
+  )
+}
+
+function EducationCalculator() {
+  const [universityChoice, setUniversityChoice] = useState('')
+  const [childAge, setChildAge] = useState('')
+  const [projectedEducationCost, setProjectedEducationCost] = useState('')
+  const [existingEducationProvision, setExistingEducationProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const educationShortfall = Math.max(
+    amountValue(projectedEducationCost) - amountValue(existingEducationProvision),
+    0,
+  )
+
+  return (
+    <section className="protection-calculator education-calculator" aria-label="Children's education calculator">
+      <p className="protection-calculator-intro">
+        Estimate the funding gap between projected university costs and the amount already prepared for education.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="education-university-choice"><span>A.</span> University Choice <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-text-input">
+          <input
+            id="education-university-choice"
+            aria-label="University Choice"
+            type="text"
+            value={universityChoice}
+            onChange={(event) => setUniversityChoice(event.target.value)}
+            placeholder="Enter preferred university"
+            required
+          />
+        </div>
+
+        <label htmlFor="education-child-age"><span>B.</span> Child&apos;s Age <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-years">
+          <input
+            id="education-child-age"
+            aria-label="Child's Age"
+            type="number"
+            min="0"
+            step="1"
+            value={childAge}
+            onChange={(event) => setChildAge(event.target.value)}
+            placeholder="0"
+            required
+          />
+          <span>years old</span>
+        </div>
+
+        <label htmlFor="education-projected-cost"><span>C.</span> Projected Tuition Fees &amp; Related Costs <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="education-projected-cost"
+            aria-label="Projected Tuition Fees and Related Costs"
+            value={projectedEducationCost}
+            onValueChange={(values) => setProjectedEducationCost(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <aside className="protection-calculator-guidance">
+          <strong>Projected cost guidance</strong>
+          <span>Use the current tuition and related costs of the preferred university as your starting estimate.</span>
+          <span>Base the projection on the child&apos;s age and expected enrollment year.</span>
+          <span>For a five-year course, move the target enrollment year one year earlier.</span>
+        </aside>
+
+        <label htmlFor="education-existing-provision"><span>D.</span> Provision Made for Education <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="education-existing-provision"
+            aria-label="Provision Made for Education"
+            value={existingEducationProvision}
+            onValueChange={(values) => setExistingEducationProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>E.</span> Education Shortfall <small>(C − D)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="education-shortfall"><span>PHP</span><strong>{formatProtectionAmount(educationShortfall)}</strong></output>
+
+        <label htmlFor="education-premium-commitment"><span>F.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="education-premium-commitment"
+            aria-label="Education Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you fund your child&apos;s university education.</p>
+      <small className="protection-calculator-required">* Required fields for the Education Calculator</small>
+    </section>
+  )
+}
+
+function RetirementCalculator() {
+  const [desiredRetirementAge, setDesiredRetirementAge] = useState('')
+  const [monthlyRetirementAllowance, setMonthlyRetirementAllowance] = useState('')
+  const [retirementAllowancePeriod, setRetirementAllowancePeriod] = useState('')
+  const [existingRetirementProvision, setExistingRetirementProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const retirementNeed = amountValue(monthlyRetirementAllowance) * 12 * amountValue(retirementAllowancePeriod)
+  const retirementShortfall = Math.max(retirementNeed - amountValue(existingRetirementProvision), 0)
+
+  return (
+    <section className="protection-calculator retirement-calculator" aria-label="Retirement calculator">
+      <p className="protection-calculator-intro">
+        Estimate the fund needed to provide your desired monthly allowance throughout retirement.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="retirement-desired-age"><span>A.</span> Desired Retirement Age <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-years">
+          <input
+            id="retirement-desired-age"
+            aria-label="Desired Retirement Age"
+            type="number"
+            min="1"
+            step="1"
+            value={desiredRetirementAge}
+            onChange={(event) => setDesiredRetirementAge(event.target.value)}
+            placeholder="0"
+            required
+          />
+          <span>years old</span>
+        </div>
+
+        <label htmlFor="retirement-monthly-allowance"><span>B.</span> Desired Monthly Retirement Allowance <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="retirement-monthly-allowance"
+            aria-label="Desired Monthly Retirement Allowance"
+            value={monthlyRetirementAllowance}
+            onValueChange={(values) => setMonthlyRetirementAllowance(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <label htmlFor="retirement-allowance-period"><span>C.</span> Period to Receive Retirement Allowance <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-years">
+          <input
+            id="retirement-allowance-period"
+            aria-label="Period to Receive Retirement Allowance"
+            type="number"
+            min="0"
+            step="1"
+            value={retirementAllowancePeriod}
+            onChange={(event) => setRetirementAllowancePeriod(event.target.value)}
+            placeholder="0"
+            required
+          />
+          <span>years</span>
+        </div>
+
+        <span className="protection-calculator-label"><span>D.</span> Retirement Need <small>(B × 12 × C)</small></span>
+        <output data-testid="retirement-need"><span>PHP</span><strong>{formatProtectionAmount(retirementNeed)}</strong></output>
+
+        <label htmlFor="retirement-existing-provision"><span>E.</span> Provision Made for Retirement <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="retirement-existing-provision"
+            aria-label="Provision Made for Retirement"
+            value={existingRetirementProvision}
+            onValueChange={(values) => setExistingRetirementProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>F.</span> Retirement Shortfall <small>(D − E)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="retirement-shortfall"><span>PHP</span><strong>{formatProtectionAmount(retirementShortfall)}</strong></output>
+
+        <label htmlFor="retirement-premium-commitment"><span>G.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="retirement-premium-commitment"
+            aria-label="Retirement Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you achieve a financially secure future after retirement.</p>
+      <small className="protection-calculator-required">* Required fields for the Retirement Calculator</small>
+    </section>
+  )
+}
+
+function LongTermGoalsCalculator() {
+  const [futureGoal, setFutureGoal] = useState('')
+  const [targetDate, setTargetDate] = useState('')
+  const [amountRequired, setAmountRequired] = useState('')
+  const [existingProvision, setExistingProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const goalsShortfall = Math.max(amountValue(amountRequired) - amountValue(existingProvision), 0)
+
+  return (
+    <section className="protection-calculator long-term-goals-calculator" aria-label="Medium to long-term goals calculator">
+      <p className="protection-calculator-intro">
+        Estimate the funding gap for a future goal based on the amount required and the provision already made.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="goals-future-goal"><span>A.</span> Future Goal <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-text-input">
+          <input
+            id="goals-future-goal"
+            aria-label="Future Goal"
+            type="text"
+            value={futureGoal}
+            onChange={(event) => setFutureGoal(event.target.value)}
+            placeholder="Enter your future goal"
+            required
+          />
+        </div>
+
+        <label htmlFor="goals-target-date"><span>B.</span> Target Date of Accumulation <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-text-input">
+          <input
+            id="goals-target-date"
+            aria-label="Target Date of Accumulation"
+            type="date"
+            value={targetDate}
+            onChange={(event) => setTargetDate(event.target.value)}
+            required
+          />
+        </div>
+
+        <label htmlFor="goals-amount-required"><span>C.</span> Amount Required <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="goals-amount-required"
+            aria-label="Amount Required for Future Goal"
+            value={amountRequired}
+            onValueChange={(values) => setAmountRequired(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <label htmlFor="goals-existing-provision"><span>D.</span> Provision Made for Medium to Long-Term Goals <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="goals-existing-provision"
+            aria-label="Provision Made for Medium to Long-Term Goals"
+            value={existingProvision}
+            onValueChange={(values) => setExistingProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>E.</span> Medium to Long-Term Goals Shortfall <small>(C − D)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="goals-shortfall"><span>PHP</span><strong>{formatProtectionAmount(goalsShortfall)}</strong></output>
+
+        <label htmlFor="goals-premium-commitment"><span>F.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="goals-premium-commitment"
+            aria-label="Goals Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you build wealth for your future goals.</p>
+      <small className="protection-calculator-required">* Required fields for the Medium to Long-Term Goals Calculator</small>
+    </section>
+  )
+}
+
+function CriticalIllnessCalculator() {
+  const [amountNeeded, setAmountNeeded] = useState('')
+  const [existingProvision, setExistingProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const criticalIllnessShortfall = Math.max(amountValue(amountNeeded) - amountValue(existingProvision), 0)
+
+  return (
+    <section className="protection-calculator critical-illness-calculator" aria-label="Critical illness and hospitalization calculator">
+      <p className="protection-calculator-intro">
+        Estimate the funding gap for critical illness treatment, hospitalization, and related recovery expenses.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="critical-illness-amount-needed"><span>A.</span> Approximate Amount Needed to Cover Critical Illness <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="critical-illness-amount-needed"
+            aria-label="Approximate Amount Needed to Cover Critical Illness"
+            value={amountNeeded}
+            onValueChange={(values) => setAmountNeeded(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <label htmlFor="critical-illness-existing-provision"><span>B.</span> Provision Made for Critical Illness <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="critical-illness-existing-provision"
+            aria-label="Provision Made for Critical Illness"
+            value={existingProvision}
+            onValueChange={(values) => setExistingProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>C.</span> Critical Illness and Hospitalization Shortfall <small>(A − B)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="critical-illness-shortfall"><span>PHP</span><strong>{formatProtectionAmount(criticalIllnessShortfall)}</strong></output>
+
+        <label htmlFor="critical-illness-premium-commitment"><span>D.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="critical-illness-premium-commitment"
+            aria-label="Critical Illness Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you fund your medical bills.</p>
+      <small className="protection-calculator-required">* Required fields for the Critical Illness and Hospitalization Calculator</small>
+    </section>
+  )
+}
+
+function EstateConservationCalculator() {
+  const [futureNetEstateValue, setFutureNetEstateValue] = useState('')
+  const [existingEstateProvision, setExistingEstateProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const estimatedEstateTax = amountValue(futureNetEstateValue) * 0.06
+  const estateConservationShortfall = Math.max(estimatedEstateTax - amountValue(existingEstateProvision), 0)
+
+  return (
+    <section className="protection-calculator estate-conservation-calculator" aria-label="Estate conservation calculator">
+      <p className="protection-calculator-intro">
+        Estimate the liquidity needed for estate tax so more of the estate can be preserved for beneficiaries.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="estate-future-value"><span>A.</span> Approximate Future Value of the Net Estate <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="estate-future-value"
+            aria-label="Approximate Future Value of the Net Estate"
+            value={futureNetEstateValue}
+            onValueChange={(values) => setFutureNetEstateValue(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>B.</span> Estimated Estate Tax Liabilities Payable <small>6% estimate under RA 10963</small></span>
+        <output data-testid="estimated-estate-tax"><span>PHP</span><strong>{formatProtectionAmount(estimatedEstateTax)}</strong></output>
+
+        <label htmlFor="estate-existing-provision"><span>C.</span> Provision Made for Estate Conservation <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="estate-existing-provision"
+            aria-label="Provision Made for Estate Conservation"
+            value={existingEstateProvision}
+            onValueChange={(values) => setExistingEstateProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>D.</span> Estate Conservation Shortfall <small>(B − C)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="estate-conservation-shortfall"><span>PHP</span><strong>{formatProtectionAmount(estateConservationShortfall)}</strong></output>
+
+        <label htmlFor="estate-premium-commitment"><span>E.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="estate-premium-commitment"
+            aria-label="Estate Conservation Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you conserve your estate so you can leave it as a legacy to your loved ones.</p>
+      <small className="protection-calculator-required">* Required fields for the Estate Conservation Calculator</small>
     </section>
   )
 }
@@ -539,7 +1031,7 @@ export default function LifeProtectPage() {
             if (event.target === event.currentTarget) setActiveProtectionTopic(null)
           }}
         >
-          <article className={`life-protect-topic-dialog${activeProtectionTopic.id === 'protection' ? ' life-protect-topic-dialog-calculator' : ''}`}>
+          <article className={`life-protect-topic-dialog${['protection', 'children-education', 'retirement', 'medium-long-term-goals', 'critical-illness', 'estate-conversion'].includes(activeProtectionTopic.id) ? ' life-protect-topic-dialog-calculator' : ''}`}>
             <header>
               <div>
                 <span className="psychometric-panel-kicker">Life Protect</span>
@@ -558,6 +1050,16 @@ export default function LifeProtectPage() {
             </header>
             {activeProtectionTopic.id === 'protection' ? (
               <ProtectionCalculator />
+            ) : activeProtectionTopic.id === 'children-education' ? (
+              <EducationCalculator />
+            ) : activeProtectionTopic.id === 'retirement' ? (
+              <RetirementCalculator />
+            ) : activeProtectionTopic.id === 'medium-long-term-goals' ? (
+              <LongTermGoalsCalculator />
+            ) : activeProtectionTopic.id === 'critical-illness' ? (
+              <CriticalIllnessCalculator />
+            ) : activeProtectionTopic.id === 'estate-conversion' ? (
+              <EstateConservationCalculator />
             ) : (
               <>
                 <p>{activeProtectionTopic.description}</p>

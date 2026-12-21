@@ -5929,6 +5929,14 @@ button.loan-repository-action-release { background: #4f46e5; }
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+.protection-calculator-text-input {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.protection-calculator-text-input input {
+  text-align: left;
+}
+
 .protection-calculator-grid output {
   background: #ecfdf5;
   border-color: rgba(15, 118, 110, 0.28);
