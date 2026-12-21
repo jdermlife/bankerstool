@@ -1,11 +1,58 @@
-import { HeartPulse, Save, ShieldCheck } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import { HeartPulse, Save, ShieldCheck, X } from 'lucide-react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { api, getErrorMessage } from '../../api'
 import FinancialHealthJourneyMenu from '../../components/financial-health/FinancialHealthJourneyMenu'
 
 type LifeProtectTab = 'pre-assessment' | 'insurance-availed' | 'insurance-existing'
 type FormValues = Record<string, string>
+
+type ProtectionTopic = {
+  id: string
+  label: string
+  heading: string
+  description: string
+  points: string[]
+}
+
+const PROTECTION_TOPICS: ProtectionTopic[] = [
+  {
+    id: 'childrens-education',
+    label: "Protection Children's Education",
+    heading: "Protection for Children's Education",
+    description: 'Prepare dedicated funding so education plans can continue even when family income is disrupted.',
+    points: ['Estimate future tuition and school expenses.', 'Match protection coverage to each child’s education timeline.', 'Review the plan as costs and family needs change.'],
+  },
+  {
+    id: 'retirement',
+    label: 'Retirement',
+    heading: 'Retirement Protection',
+    description: 'Build a retirement plan that protects long-term income, independence, and quality of life.',
+    points: ['Set a target retirement age and income.', 'Account for inflation, healthcare, and longevity.', 'Review savings and protection gaps regularly.'],
+  },
+  {
+    id: 'medium-long-term-goals',
+    label: 'Medium to Long-Term Goals',
+    heading: 'Protection for Medium to Long-Term Goals',
+    description: 'Keep major financial goals on track through changing income, health, and family circumstances.',
+    points: ['Define each goal amount and target date.', 'Separate essential goals from flexible goals.', 'Align savings and protection with the planning horizon.'],
+  },
+  {
+    id: 'critical-illness',
+    label: 'Savings for Critical Illness',
+    heading: 'Savings for Critical Illness',
+    description: 'Prepare funds for treatment, recovery, and income interruption without exhausting core savings.',
+    points: ['Estimate medical and recovery expenses.', 'Maintain accessible emergency reserves.', 'Assess whether critical illness coverage closes the funding gap.'],
+  },
+  {
+    id: 'estate-conversion',
+    label: 'Estate Conversion',
+    heading: 'Estate Conversion',
+    description: 'Plan how assets can be converted into timely liquidity for taxes, obligations, and beneficiaries.',
+    points: ['Identify assets that may be difficult to liquidate.', 'Estimate estate taxes and settlement costs.', 'Prepare liquidity that can reach beneficiaries when needed.'],
+  },
+]
 
 const PRIORITIES = [
   'Have Funds Ready for Critical Illness',
@@ -111,10 +158,28 @@ function ChoiceGroup({ legend, name, options, values, onChange, columns = false 
 
 export default function LifeProtectPage() {
   const [activeTab, setActiveTab] = useState<LifeProtectTab>('pre-assessment')
+  const [activeProtectionTopic, setActiveProtectionTopic] = useState<ProtectionTopic | null>(null)
   const [values, setValues] = useState<FormValues>({})
   const [notice, setNotice] = useState('')
   const [noticeIsError, setNoticeIsError] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const topicDialogCloseRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!activeProtectionTopic) return
+
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveProtectionTopic(null)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    topicDialogCloseRef.current?.focus()
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      previouslyFocused?.focus()
+    }
+  }, [activeProtectionTopic])
 
   const updateValue = (name: string, value: string) => {
     setValues((current) => ({ ...current, [name]: value }))
@@ -324,6 +389,56 @@ export default function LifeProtectPage() {
           </div>
         </form>
       )}
+
+      <section className="life-protect-topics" aria-labelledby="life-protect-topics-title">
+        <div>
+          <span className="psychometric-panel-kicker">Explore Protection Priorities</span>
+          <h2 id="life-protect-topics-title">Protection Need</h2>
+        </div>
+        <div className="life-protect-topic-links">
+          {PROTECTION_TOPICS.map((topic) => (
+            <button key={topic.id} type="button" onClick={() => setActiveProtectionTopic(topic)}>
+              {topic.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {activeProtectionTopic ? createPortal(
+        <section
+          className="life-protect-topic-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="life-protect-topic-dialog-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setActiveProtectionTopic(null)
+          }}
+        >
+          <article className="life-protect-topic-dialog">
+            <header>
+              <div>
+                <span className="psychometric-panel-kicker">Life Protect</span>
+                <h2 id="life-protect-topic-dialog-title">{activeProtectionTopic.heading}</h2>
+              </div>
+              <button
+                ref={topicDialogCloseRef}
+                type="button"
+                className="life-protect-topic-close"
+                aria-label="Close protection topic"
+                title="Close"
+                onClick={() => setActiveProtectionTopic(null)}
+              >
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            <p>{activeProtectionTopic.description}</p>
+            <ul>
+              {activeProtectionTopic.points.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+          </article>
+        </section>,
+        document.body,
+      ) : null}
     </main>
   )
 }
