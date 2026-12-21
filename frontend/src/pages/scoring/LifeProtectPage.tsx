@@ -1,6 +1,7 @@
 import { HeartPulse, Save, ShieldCheck, X } from 'lucide-react'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { NumericFormat } from 'react-number-format'
 
 import { api, getErrorMessage } from '../../api'
 import FinancialHealthJourneyMenu from '../../components/financial-health/FinancialHealthJourneyMenu'
@@ -18,9 +19,16 @@ type ProtectionTopic = {
 
 const PROTECTION_TOPICS: ProtectionTopic[] = [
   {
-    id: 'childrens-education',
-    label: "Protection Children's Education",
-    heading: "Protection for Children's Education",
+    id: 'protection',
+    label: 'Protection',
+    heading: 'Protection',
+    description: 'Identify the financial risks that could disrupt income, family security, and long-term plans.',
+    points: ['Review life, health, disability, and income risks.', 'Compare current protection with family obligations.', 'Prioritize the most important coverage gaps.'],
+  },
+  {
+    id: 'children-education',
+    label: 'Children Education',
+    heading: "Children's Education",
     description: 'Prepare dedicated funding so education plans can continue even when family income is disrupted.',
     points: ['Estimate future tuition and school expenses.', 'Match protection coverage to each child’s education timeline.', 'Review the plan as costs and family needs change.'],
   },
@@ -103,6 +111,123 @@ const HEALTH_CONCERNS = [
 ]
 
 const SOURCE_OF_INCOME = ['Employed', 'Self Employed', 'Not Employed', 'Business Owner']
+
+function amountValue(value: string): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+}
+
+function formatProtectionAmount(value: number): string {
+  return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+function ProtectionCalculator() {
+  const [monthlyBudget, setMonthlyBudget] = useState('')
+  const [yearsToProtect, setYearsToProtect] = useState('')
+  const [existingProvision, setExistingProvision] = useState('')
+  const [premiumCommitment, setPremiumCommitment] = useState('')
+
+  const annualBudget = amountValue(monthlyBudget) * 12
+  const familyProtectionNeed = annualBudget * amountValue(yearsToProtect)
+  const protectionShortfall = Math.max(familyProtectionNeed - amountValue(existingProvision), 0)
+
+  return (
+    <section className="protection-calculator" aria-label="Family protection calculator">
+      <p className="protection-calculator-intro">
+        Estimate the income protection your family may need and compare it with your current provision.
+      </p>
+
+      <div className="protection-calculator-grid">
+        <label htmlFor="protection-monthly-budget"><span>A.</span> Monthly Budget <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="protection-monthly-budget"
+            aria-label="Monthly Budget"
+            value={monthlyBudget}
+            onValueChange={(values) => setMonthlyBudget(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>B.</span> Annual Budget <small>(A × 12 months)</small></span>
+        <output data-testid="annual-budget"><span>PHP</span><strong>{formatProtectionAmount(annualBudget)}</strong></output>
+
+        <label htmlFor="protection-years"><span>C.</span> Years to Protect Income <b>*</b></label>
+        <div className="protection-calculator-input protection-calculator-years">
+          <input
+            id="protection-years"
+            aria-label="Years to Protect Income"
+            type="number"
+            min="0"
+            step="1"
+            value={yearsToProtect}
+            onChange={(event) => setYearsToProtect(event.target.value)}
+            placeholder="0"
+            required
+          />
+          <span>years</span>
+        </div>
+
+        <aside className="protection-calculator-guidance">
+          <strong>Suggested protection period</strong>
+          <span>Child: 23 minus the age of the youngest child</span>
+          <span>Parent: 80 minus the age of the younger parent</span>
+          <span>Spouse: 65 minus the spouse&apos;s age, or lifetime protection to age 80</span>
+          <span>For multiple dependents, use the longer period.</span>
+        </aside>
+
+        <span className="protection-calculator-label"><span>D.</span> Family Protection Need <small>(B × C)</small></span>
+        <output data-testid="family-protection-need"><span>PHP</span><strong>{formatProtectionAmount(familyProtectionNeed)}</strong></output>
+
+        <label htmlFor="protection-existing-provision"><span>E.</span> Provision Made for Family Protection <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="protection-existing-provision"
+            aria-label="Provision Made for Family Protection"
+            value={existingProvision}
+            onValueChange={(values) => setExistingProvision(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+
+        <span className="protection-calculator-label"><span>F.</span> Protection Shortfall <small>(D − E)</small></span>
+        <output className="protection-calculator-shortfall" data-testid="protection-shortfall"><span>PHP</span><strong>{formatProtectionAmount(protectionShortfall)}</strong></output>
+
+        <label htmlFor="protection-premium-commitment"><span>G.</span> Premium Commitment <b>*</b></label>
+        <div className="protection-calculator-input">
+          <span>PHP</span>
+          <NumericFormat
+            id="protection-premium-commitment"
+            aria-label="Premium Commitment"
+            value={premiumCommitment}
+            onValueChange={(values) => setPremiumCommitment(values.value)}
+            thousandSeparator=","
+            decimalScale={2}
+            allowNegative={false}
+            inputMode="decimal"
+            placeholder="0.00"
+            required
+          />
+        </div>
+      </div>
+
+      <p className="protection-calculator-footer">I can help you support your family&apos;s protection needs.</p>
+      <small className="protection-calculator-required">* Required fields for the Protection Calculator</small>
+    </section>
+  )
+}
 
 function Field({ label, name, type = 'text', required = true, values, onChange }: {
   label: string
@@ -414,7 +539,7 @@ export default function LifeProtectPage() {
             if (event.target === event.currentTarget) setActiveProtectionTopic(null)
           }}
         >
-          <article className="life-protect-topic-dialog">
+          <article className={`life-protect-topic-dialog${activeProtectionTopic.id === 'protection' ? ' life-protect-topic-dialog-calculator' : ''}`}>
             <header>
               <div>
                 <span className="psychometric-panel-kicker">Life Protect</span>
@@ -431,10 +556,16 @@ export default function LifeProtectPage() {
                 <X aria-hidden="true" />
               </button>
             </header>
-            <p>{activeProtectionTopic.description}</p>
-            <ul>
-              {activeProtectionTopic.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
+            {activeProtectionTopic.id === 'protection' ? (
+              <ProtectionCalculator />
+            ) : (
+              <>
+                <p>{activeProtectionTopic.description}</p>
+                <ul>
+                  {activeProtectionTopic.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              </>
+            )}
           </article>
         </section>,
         document.body,

@@ -5773,6 +5773,11 @@ button.loan-repository-action-release { background: #4f46e5; }
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
 }
 
+.life-protect-topic-dialog-calculator {
+  width: min(100%, 840px);
+  max-height: min(92vh, 860px);
+}
+
 .life-protect-topic-dialog header {
   display: flex;
   align-items: flex-start;
@@ -5831,6 +5836,153 @@ button.loan-repository-action-release { background: #4f46e5; }
   height: 19px;
 }
 
+.protection-calculator {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.protection-calculator-intro {
+  margin: 0;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.protection-calculator-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(260px, 0.8fr);
+  align-items: center;
+  gap: 12px 24px;
+  padding: 20px;
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.protection-calculator-grid > label,
+.protection-calculator-label {
+  color: #1e293b;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.protection-calculator-grid > label > span,
+.protection-calculator-label > span {
+  display: inline-block;
+  min-width: 24px;
+  color: #0f766e;
+}
+
+.protection-calculator-grid b {
+  color: #b91c1c;
+}
+
+.protection-calculator-label small {
+  display: block;
+  margin: 3px 0 0 28px;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.protection-calculator-input,
+.protection-calculator-grid output {
+  min-width: 0;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  border-radius: 7px;
+  background: #ffffff;
+}
+
+.protection-calculator-input:focus-within {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+}
+
+.protection-calculator-input > span,
+.protection-calculator-grid output > span {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.protection-calculator-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 750;
+  text-align: right;
+}
+
+.protection-calculator-years {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.protection-calculator-grid output {
+  background: #ecfdf5;
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+.protection-calculator-grid output strong {
+  min-width: 0;
+  color: #0f172a;
+  font-size: 1rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.protection-calculator-grid output.protection-calculator-shortfall {
+  background: #fff7ed;
+  border-color: rgba(194, 65, 12, 0.28);
+}
+
+.protection-calculator-shortfall strong {
+  color: #9a3412;
+}
+
+.protection-calculator-guidance {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 3px solid #0f766e;
+  background: #f0fdfa;
+  color: #475569;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.protection-calculator-guidance strong {
+  color: #115e59;
+}
+
+.protection-calculator-footer {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 7px;
+  background: #0f766e;
+  color: #ffffff;
+  font-weight: 750;
+  text-align: center;
+}
+
+.protection-calculator-required {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .life-protect-choice-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5880,6 +6032,25 @@ button.loan-repository-action-release { background: #4f46e5; }
   .life-protect-topic-dialog {
     max-height: 82vh;
     padding: 20px;
+  }
+
+  .life-protect-topic-dialog-calculator {
+    max-height: 88vh;
+  }
+
+  .protection-calculator-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .protection-calculator-grid > label,
+  .protection-calculator-label {
+    margin-top: 6px;
+  }
+
+  .protection-calculator-guidance {
+    grid-column: auto;
   }
 }
 
