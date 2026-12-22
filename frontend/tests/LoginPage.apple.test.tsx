@@ -150,6 +150,57 @@ describe('LoginPage Apple sign-in', () => {
     expect(screen.getByText('Use Sign in with Apple in the iOS app.')).toBeTruthy()
   })
 
+  it.each([
+    ['Loan', 'LOAN', '/lending-scorecard/filscore'],
+    ['Wealth Management', 'WEALTH_MANAGEMENT', '/net-worth-positioning'],
+    ['Insurance', 'INSURANCE', '/life-protect'],
+    ['Budget', 'BUDGET', '/budget-expense-tracker'],
+    ['All', 'ALL', '/financial-health-summary'],
+  ] as const)('uses the native iOS %s selection after Apple login', async (label, primaryUse, destination) => {
+    nativePlatform.value = 'ios'
+    mockRequestAppleSignInToken.mockResolvedValue({
+      idToken: 'apple-identity-token-123',
+    })
+    mockLoginWithApple.mockResolvedValue({
+      token: 'access-token-xyz',
+      refreshToken: 'refresh-token-xyz',
+      user: {
+        id: 9,
+        username: 'apple-user',
+        email: 'apple-user@example.com',
+        role: 'subscriber_lender',
+        roles: ['subscriber_lender'],
+        permissions: [],
+        isActive: true,
+        createdAt: '2026-07-10T00:00:00Z',
+        updatedAt: '2026-07-10T00:00:00Z',
+        lastLoginAt: null,
+        totalLoginCount: 2,
+        primaryUse,
+        buildProfileComplete: true,
+      },
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('radio', { name: label }))
+    await user.click(screen.getByRole('button', { name: 'Continue with Apple' }))
+
+    await waitFor(() => {
+      expect(mockLoginWithApple).toHaveBeenCalledWith({
+        idToken: 'apple-identity-token-123',
+        rememberMe: false,
+        primaryUse,
+      })
+      expect(mockNavigate).toHaveBeenCalledWith(destination, { replace: true })
+    })
+  })
+
   it('shows Connecting while native iOS Apple authentication is pending', async () => {
     nativePlatform.value = 'ios'
     mockRequestAppleSignInToken.mockImplementation(() => new Promise(() => undefined))

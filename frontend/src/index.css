@@ -22228,6 +22228,45 @@ html.native-mobile-app body {
   padding: 0;
 }
 
+.native-mobile-app .login-primary-use-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.native-mobile-app .login-primary-use-options label {
+  position: relative;
+  min-height: 44px;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 221, 110, 0.72);
+  border-radius: 8px;
+  background: rgba(57, 31, 0, 0.28);
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.native-mobile-app .login-primary-use-options label:has(input:checked) {
+  border-color: #fff1a8;
+  background: #f5c451;
+  color: #3f2600;
+  box-shadow: 0 0 0 1px rgba(255, 241, 168, 0.5);
+}
+
+.native-mobile-app .login-primary-use-options label:has(input:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.native-mobile-app .login-primary-use-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.native-mobile-app .login-primary-use-options label:last-child {
+  grid-column: 1 / -1;
+}
+
 .native-mobile-app :is(input, select, textarea) {
   max-width: 100%;
   min-height: 44px;
