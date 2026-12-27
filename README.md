@@ -1,4 +1,8 @@
-# Fleet Management System
+# Banking Unified Platform Suite
+
+Unified enterprise banking workspace connecting core banking, advisory, fraud, AMLA,
+private banking, governance, lending, risk, collections, treasury, customer service,
+and finance tools.
 
 Production-grade fleet management platform with enterprise security features.
 

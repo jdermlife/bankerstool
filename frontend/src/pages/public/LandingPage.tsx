@@ -1,70 +1,20 @@
 import {
   ArrowRight,
-  Bot,
-  ChartNoAxesCombined,
-  CircleDollarSign,
-  ClipboardCheck,
-  CreditCard,
-  Landmark,
   LineChart,
-  ReceiptText,
   ShieldCheck,
-  WalletCards,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import phoneFinancialHealth from '../../assets/phone-financial-health.jpg'
 import { APP_NAME, brandLogoDataUri } from '../../brand'
+import { platformTools } from '../platform/toolCatalog'
 import './LandingPage.css'
 
-const tools = [
-  {
-    icon: ChartNoAxesCombined,
-    title: 'Financial Health Dashboard',
-    description: 'See your financial position in one clear view, with scores, trends, and priority actions that show what to improve next.',
-  },
-  {
-    icon: ClipboardCheck,
-    title: 'Build Profile',
-    description: 'Organize income, expenses, assets, debts, and goals once, creating a reliable foundation for every FILSCORE insight.',
-  },
-  {
-    icon: WalletCards,
-    title: 'Budget & Expense Tracker',
-    description: 'Understand where your money goes, set practical limits, and turn monthly cash flow into a plan you can follow.',
-  },
-  {
-    icon: Landmark,
-    title: 'Wealth Builder',
-    description: 'Track net worth, liquidity, savings, investments, and retirement progress to make long-term growth measurable.',
-  },
-  {
-    icon: CreditCard,
-    title: 'Credit Health & FILSCORE',
-    description: 'Evaluate credit readiness, repayment capacity, bureau factors, and fraud risk before making a borrowing decision.',
-  },
-  {
-    icon: ReceiptText,
-    title: 'Bill Manager',
-    description: 'Keep recurring obligations visible, reduce missed-payment risk, and protect the payment behavior behind your credit health.',
-  },
-  {
-    icon: CircleDollarSign,
-    title: 'Financial Decisions',
-    description: 'Compare affordability, debt, savings, and future scenarios before committing to a loan or major financial goal.',
-  },
-  {
-    icon: Bot,
-    title: 'AI Financial Assistant',
-    description: 'Turn your financial data into plain-language explanations, focused recommendations, and practical next steps.',
-  },
-] as const
-
 const outcomes = [
-  'Know your current financial health score',
-  'Find the strongest next action for your money',
-  'Prepare for borrowing with greater confidence',
-  'Track progress across one connected dashboard',
+  'Connect banking operations in one secure workspace',
+  'Coordinate lending, risk, compliance, and collections',
+  'Turn enterprise data into prioritized decisions',
+  'Keep every tool focused to one clear workspace',
 ] as const
 
 export default function LandingPage() {
@@ -94,29 +44,27 @@ export default function LandingPage() {
           <img className="landing-hero-mark" src={brandLogoDataUri} alt="" aria-hidden="true" />
           <div className="landing-hero-content">
             <div className="landing-hero-copy">
-              <p className="landing-eyebrow">One dashboard. Your full financial picture.</p>
-              <h1 id="landing-title">FILSCORE ai - Your Financial Health Dashboard</h1>
+              <p className="landing-eyebrow">One platform. Twelve connected banking tools.</p>
+              <h1 id="landing-title">Banking Unified Platform Suite</h1>
               <p className="landing-hero-lead">
-                Understand your money, strengthen your credit readiness, and turn financial data into
-                decisions you can act on.
+                Connect core banking, advisory, fraud, AMLA, lending, risk, treasury, customer
+                service, and finance in one enterprise workspace.
               </p>
               <div className="landing-hero-actions">
                 <Link className="landing-primary-action" to="/register">
                   Create Free Account <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               </div>
-              <p className="landing-trust-line">
-                <ShieldCheck size={17} aria-hidden="true" /> Secure, guided, and built around your goals.
-              </p>
+              <p className="landing-trust-line"><ShieldCheck size={17} aria-hidden="true" /> Secure, role-based, and audit ready.</p>
             </div>
-            <div className="landing-hero-score" aria-label="FILSCORE dashboard preview">
-              <span>Financial health</span>
-              <strong>One clear view</strong>
+            <div className="landing-hero-score" aria-label="Unified banking platform preview">
+              <span>Enterprise platform</span>
+              <strong>12 connected tools</strong>
               <div className="landing-score-track"><i /></div>
               <dl>
-                <div><dt>Cash flow</dt><dd>Visible</dd></div>
-                <div><dt>Credit readiness</dt><dd>Measured</dd></div>
-                <div><dt>Next actions</dt><dd>Prioritized</dd></div>
+                <div><dt>Banking operations</dt><dd>Connected</dd></div>
+                <div><dt>Risk & compliance</dt><dd>Monitored</dd></div>
+                <div><dt>Decision support</dt><dd>Prioritized</dd></div>
               </dl>
             </div>
             <a className="landing-secondary-action landing-hero-bottom-action" href="#tools">
@@ -127,16 +75,16 @@ export default function LandingPage() {
 
         <section className="landing-tools" id="tools" aria-labelledby="tools-title">
           <div className="landing-section-heading">
-            <p>Connected financial tools</p>
-            <h2 id="tools-title">From daily cash flow to long-term financial health</h2>
-            <span>Each tool adds context to your dashboard, helping you move from numbers to practical decisions.</span>
+            <p>Enterprise AI solutions</p>
+            <h2 id="tools-title">A focused workspace for every banking function</h2>
+            <span>Each tool is intentionally limited to a clear operational page with access to its connected detailed module.</span>
           </div>
           <div className="landing-tool-grid">
-            {tools.map(({ icon: Icon, title, description }, index) => (
-              <article className="landing-tool" key={title}>
+            {platformTools.map(({ icon: Icon, name, description }, index) => (
+              <article className="landing-tool" key={name}>
                 <div className="landing-tool-number">{String(index + 1).padStart(2, '0')}</div>
                 <Icon size={24} strokeWidth={1.8} aria-hidden="true" />
-                <h3>{title}</h3>
+                <h3>{name}</h3>
                 <p>{description}</p>
               </article>
             ))}
@@ -145,8 +93,8 @@ export default function LandingPage() {
 
         <section className="landing-outcomes" aria-labelledby="outcomes-title">
           <div>
-            <p className="landing-eyebrow">Built for better decisions</p>
-            <h2 id="outcomes-title">Your financial information should tell you what to do next.</h2>
+            <p className="landing-eyebrow">Built for coordinated decisions</p>
+            <h2 id="outcomes-title">Banking intelligence should move securely across the enterprise.</h2>
           </div>
           <ul>
             {outcomes.map((outcome) => (
@@ -158,8 +106,8 @@ export default function LandingPage() {
         <section className="landing-trial" id="free-access" aria-labelledby="free-access-title">
           <div className="landing-trial-copy">
             <p>Free account access</p>
-            <h2 id="free-access-title">Build your FILSCORE profile for free.</h2>
-            <span>Your free account does not expire. Subscribe only when you need protected reports and premium tools.</span>
+            <h2 id="free-access-title">Start with one connected banking workspace.</h2>
+            <span>Create an account to access the unified platform and the tools assigned to your role.</span>
           </div>
           <div className="landing-trial-actions">
             <Link className="landing-primary-action" to="/register">

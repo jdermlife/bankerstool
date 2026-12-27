@@ -1,4 +1,8 @@
-# Fleet Management System
+# Banking Unified Platform Suite
+
+The frontend provides a unified entry point for 12 enterprise banking tools. Each tool
+uses a focused one-page operational workspace and links to the existing detailed module
+for deeper workflows.
 
 Production-grade fleet management platform with enterprise security features.
 
