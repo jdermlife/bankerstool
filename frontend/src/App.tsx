@@ -124,8 +124,6 @@ const PaymentCancelPage = lazyWithRetry(() => import('./pages/payment/cancel'))
 const BillingPage = lazyWithRetry(() => import('./pages/subscriptions/BillingPage'))
 const RiskManagementPage = lazy(() => import('./pages/governance/RiskManagementPage'))
 const CompliancePage = lazy(() => import('./pages/governance/CompliancePage'))
-const UnifiedPlatformSuite = lazy(() => import('./pages/platform/UnifiedPlatformSuite'))
-const ToolWorkspace = lazy(() => import('./pages/platform/ToolWorkspace'))
 
 const AIDashboard = lazy(() => import('./pages/ai/AIDashboard'))
 const ChatAssistant = lazy(() => import('./pages/ai/ChatAssistant'))
@@ -143,7 +141,6 @@ const MeetingDetails = lazy(() => import('./pages/ai/MeetingDetails'))
 
 
 const menuLinks: MenuLink[] = [
-  { id: 'platform', label: 'Unified Platform Suite' },
   { id: 'in-a-glance', label: 'In A Glance' },
   { id: 'build-profile', label: 'Profile' },
   { id: 'financial-health-summary', label: 'Financial Health' },
@@ -608,7 +605,6 @@ const subscriberHiddenMenus = [
 ]
 
 const subscriberAlwaysVisibleMenus = [
-  'platform',
   'in-a-glance',
   'build-profile',
   'financial-health-summary',
@@ -624,7 +620,6 @@ const subscriberAlwaysVisibleMenus = [
 ]
 
 const borrowerVisibleMenus = [
-  'platform',
   'in-a-glance',
   'build-profile',
   'financial-health-summary',
@@ -643,7 +638,7 @@ const isBorrowerSubscriber = isBorrowerSubscriberRole(currentUser?.role)
 const isLenderSubscriber = isLenderSubscriberRole(currentUser?.role)
 const isAdminUser = currentUser?.role?.toLowerCase() === 'admin'
 const currentUserId = currentUser?.id
-const defaultHomePath = '/platform'
+const defaultHomePath = '/financial-health-summary'
 
 const visibleMenuLinks = isBorrowerSubscriber
   ? menuLinks.filter((item) => borrowerVisibleMenus.includes(item.id))
@@ -810,9 +805,9 @@ const isSignedIn = authReady && Boolean(currentUser)
             <div className="app-brand-lockup">
               <img className="app-brand-mark" src={brandLogoDataUri} alt="Financial Health logo" />
               <div className="app-brand-text">
-                <h2 className="app-brand-title">BANKING UNIFIED</h2>
+                <h2 className="app-brand-title">FINANCIAL HEALTH</h2>
                 <div className="app-brand-subtitle-row">
-                  <p className="app-brand-subtitle">PLATFORM SUITE</p>
+                  <p className="app-brand-subtitle">FILSCORE TRACKER</p>
                   {shouldShowBackButton ? (
                     <div className="app-mini-nav" aria-label="Page navigation controls">
                       <button
@@ -1290,16 +1285,6 @@ const isSignedIn = authReady && Boolean(currentUser)
             <Route
               path="/"
               element={<LandingPage />}
-            />
-
-            <Route
-              path="/platform"
-              element={authenticatedPage(<UnifiedPlatformSuite />, ['admin', SUBSCRIBER_ROLE, SUBSCRIBER_LENDER_ROLE, SUBSCRIBER_BORROWER_ROLE])}
-            />
-
-            <Route
-              path="/platform/:toolId"
-              element={authenticatedPage(<ToolWorkspace />, ['admin', SUBSCRIBER_ROLE, SUBSCRIBER_LENDER_ROLE, SUBSCRIBER_BORROWER_ROLE])}
             />
 
             <Route
