@@ -1,3 +1,5 @@
+import { SuiteNav } from './SuiteNav'
+import { getSuiteMenus } from './suiteMenus'
 import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
@@ -652,23 +654,30 @@ const visibleMenuLinks = isBorrowerSubscriber
       (item) => isAdminUser || (!adminMenus.includes(item.id) && !governanceMenus.includes(item.id)),
     )
 
-const fleetMenus = visibleMenuLinks.filter(
+const showSuite = isAdminUser || isLenderSubscriber
+const suitePages = visibleMenuLinks.filter(item =>
+  isAdminUser || (!adminMenus.includes(item.id) && !governanceMenus.includes(item.id))
+)
+const moduleIds = new Set(getSuiteMenus(suitePages).flatMap(menu => menu.pages.map(page => page.id)))
+const sharedPages = showSuite ? suitePages.filter(page => !moduleIds.has(page.id)) : visibleMenuLinks
+
+const fleetMenus = sharedPages.filter(
   (item) =>
     !aiMenus.includes(item.id) &&
     !governanceMenus.includes(item.id) &&
     !adminMenus.includes(item.id)
 )
 
-const aiMenuItems = visibleMenuLinks.filter(
+const aiMenuItems = sharedPages.filter(
   (item) => aiMenus.includes(item.id)
 )
 
-const govMenuItems = visibleMenuLinks.filter(
+const govMenuItems = sharedPages.filter(
   (item) => governanceMenus.includes(item.id)
 )
 
 const adminMenuItems = isAdminUser
-  ? visibleMenuLinks.filter((item) => adminMenus.includes(item.id))
+  ? sharedPages.filter((item) => adminMenus.includes(item.id))
   : []
 
 const isLoginRoute = location.pathname === '/login'
@@ -805,9 +814,9 @@ const isSignedIn = authReady && Boolean(currentUser)
             <div className="app-brand-lockup">
               <img className="app-brand-mark" src={brandLogoDataUri} alt="Financial Health logo" />
               <div className="app-brand-text">
-                <h2 className="app-brand-title">FINANCIAL HEALTH</h2>
+                <h2 className="app-brand-title">{showSuite ? 'BANKERS TOOL' : 'FINANCIAL HEALTH'}</h2>
                 <div className="app-brand-subtitle-row">
-                  <p className="app-brand-subtitle">FILSCORE TRACKER</p>
+                  <p className="app-brand-subtitle">{showSuite ? 'Enterprise Banking AI Suite' : 'FILSCORE TRACKER'}</p>
                   {shouldShowBackButton ? (
                     <div className="app-mini-nav" aria-label="Page navigation controls">
                       <button
@@ -1278,6 +1287,9 @@ const isSignedIn = authReady && Boolean(currentUser)
 
 </header>
       ) : null}
+      {isSignedIn && showSuite && !isLoginRoute && !isLandingRoute && (
+        <SuiteNav pages={suitePages} closeMenu={closeMenu} />
+      )}
   {/* PAGE CONTENT */}
       <main className={`content${isLoginRoute ? ' content-login' : ''}${isLandingRoute ? ' content-landing' : ''}`}>
         <Suspense fallback={<div className="card">Loading page...</div>}>
