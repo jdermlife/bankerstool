@@ -146,6 +146,7 @@ const menuLinks: MenuLink[] = [
   { id: 'in-a-glance', label: 'In A Glance' },
   { id: 'build-profile', label: 'Build Profile' },
   { id: 'financial-health-summary', label: 'Financial Health' },
+  { id: 'sme', label: 'SME Profile' },
   { id: 'lending-scorecard', label: 'Credit Health Score' },
   { id: 'net-worth-positioning', label: 'Wealth Building Score' },
   { id: 'budget-expense-tracker', label: 'Budget Tracker' },
@@ -184,7 +185,6 @@ const menuLinks: MenuLink[] = [
   { id: 'admin-roles', label: 'Admin Role Management' },
   { id: 'admin-permissions', label: 'Permission Management' },
   { id: 'loan-repository-2', label: 'Loan Repository 2' },
-  { id: 'sme', label: 'SME' },
   { id: 'profile-search', label: 'Public Profile Search' },
   { id: 'about-filscore-mobile', label: 'About FILSCORE for Apps' },
   { id: 'subscription-payment', label: 'Subscription Payment' },
@@ -686,8 +686,10 @@ const renderToolLink = (page: MenuLink) => (
     </Link>
 )
 
-const fleetMenus = sharedPages.filter(
+const fleetMenus = visibleMenuLinks.filter(
   (item) =>
+    item.id === 'sme' ? isAdminUser :
+    sharedPages.includes(item) &&
     !healthPages.includes(item) &&
     !aiMenus.includes(item.id) &&
     !governanceMenus.includes(item.id) &&
