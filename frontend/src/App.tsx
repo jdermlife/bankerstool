@@ -117,6 +117,8 @@ const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHeal
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
 const AboutFilscoreMobilePage = lazy(() => import('./pages/admin/AboutFilscoreMobilePage'))
+const OverallBankProfilePage = lazy(() => import('./pages/admin/OverallBankProfilePage'))
+const CorporateProfilePage = lazy(() => import('./pages/admin/CorporateProfilePage'))
 const SmeLoanApplicationPage = lazy(() => import('./pages/admin/SmeLoanApplicationPage'))
 const ProfileSearchPage = lazy(() => import('./pages/admin/ProfileSearchPage'))
 const SubscriptionManagementPage = lazyWithRetry(() => import('./pages/subscriptions/SubscriptionManagementPage'))
@@ -144,9 +146,11 @@ const MeetingDetails = lazy(() => import('./pages/ai/MeetingDetails'))
 
 const menuLinks: MenuLink[] = [
   { id: 'in-a-glance', label: 'In A Glance' },
-  { id: 'build-profile', label: 'Build Profile' },
+  { id: 'overall-bank-profile', label: 'Overall Bank Profile' },
+  { id: 'build-profile', label: 'Individual Profile' },
   { id: 'financial-health-summary', label: 'Financial Health' },
   { id: 'sme', label: 'SME Profile' },
+  { id: 'corporate-profile', label: 'Corporate Profile' },
   { id: 'lending-scorecard', label: 'Credit Health Score' },
   { id: 'net-worth-positioning', label: 'Wealth Building Score' },
   { id: 'budget-expense-tracker', label: 'Budget Tracker' },
@@ -582,6 +586,8 @@ const adminMenus = [
   'admin-permissions',
   'loan-repository-2',
   'sme',
+  'corporate-profile',
+  'overall-bank-profile',
   'profile-search',
   'about-filscore-mobile',
   'subscription-payment',
@@ -688,7 +694,7 @@ const renderToolLink = (page: MenuLink) => (
 
 const fleetMenus = visibleMenuLinks.filter(
   (item) =>
-    item.id === 'sme' ? isAdminUser :
+    ['sme', 'corporate-profile', 'overall-bank-profile'].includes(item.id) ? isAdminUser :
     sharedPages.includes(item) &&
     !healthPages.includes(item) &&
     !aiMenus.includes(item.id) &&
@@ -705,7 +711,7 @@ const govMenuItems = sharedPages.filter(
 )
 
 const adminMenuItems = isAdminUser
-  ? sharedPages.filter((item) => adminMenus.includes(item.id))
+  ? sharedPages.filter((item) => adminMenus.includes(item.id) && !fleetMenus.includes(item))
   : []
 
 const isLoginRoute = location.pathname === '/login'
@@ -1945,6 +1951,24 @@ const isSignedIn = authReady && Boolean(currentUser)
               element={
                 <ProtectedRoute roles={['admin']}>
                   <SmeLoanApplicationPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/overall-bank-profile"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  {currentUserId != null && <OverallBankProfilePage key={currentUserId} userId={currentUserId} />}
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/corporate-profile"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  {currentUserId != null && <CorporateProfilePage key={currentUserId} userId={currentUserId} />}
                 </ProtectedRoute>
               }
             />
