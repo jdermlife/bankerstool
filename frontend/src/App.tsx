@@ -144,7 +144,7 @@ const MeetingDetails = lazy(() => import('./pages/ai/MeetingDetails'))
 
 const menuLinks: MenuLink[] = [
   { id: 'in-a-glance', label: 'In A Glance' },
-  { id: 'build-profile', label: 'Profile' },
+  { id: 'build-profile', label: 'Build Profile' },
   { id: 'financial-health-summary', label: 'Financial Health' },
   { id: 'lending-scorecard', label: 'Credit Health Score' },
   { id: 'net-worth-positioning', label: 'Wealth Building Score' },
@@ -659,10 +659,36 @@ const suitePages = visibleMenuLinks.filter(item =>
   isAdminUser || (!adminMenus.includes(item.id) && !governanceMenus.includes(item.id))
 )
 const moduleIds = new Set(getSuiteMenus(suitePages).flatMap(menu => menu.pages.map(page => page.id)))
-const sharedPages = showSuite ? suitePages.filter(page => !moduleIds.has(page.id)) : visibleMenuLinks
+const sharedPages = showSuite
+  ? suitePages.filter(page => page.id === 'build-profile' || !moduleIds.has(page.id))
+  : visibleMenuLinks
+
+const healthPages = visibleMenuLinks.filter(page =>
+  ['budget-expense-tracker', 'bill-reminder', 'reports-statements'].includes(page.id)
+)
+
+const renderToolLink = (page: MenuLink) => (
+    <Link
+      key={page.id}
+      to={`/${page.id}`}
+      onClick={closeMenu}
+      className="app-menu-link app-menu-link-fleet"
+      style={{
+        display: 'block',
+        color: 'var(--app-menu-link-text)',
+        textDecoration: 'none',
+        padding: '12px',
+        borderRadius: '8px',
+        background: 'var(--app-menu-link-bg)',
+      }}
+    >
+      {page.label}
+    </Link>
+)
 
 const fleetMenus = sharedPages.filter(
   (item) =>
+    !healthPages.includes(item) &&
     !aiMenus.includes(item.id) &&
     !governanceMenus.includes(item.id) &&
     !adminMenus.includes(item.id)
@@ -893,25 +919,19 @@ const isSignedIn = authReady && Boolean(currentUser)
       <span className="app-menu-group-arrow" aria-hidden="true">{fleetOpen ? '▲' : '▼'}</span>
     </button>
 
-    {fleetOpen &&
-      fleetMenus.map((page) => (
-        <Link
-          key={page.id}
-          to={`/${page.id}`}
-          onClick={closeMenu}
-          className="app-menu-link app-menu-link-fleet"
-          style={{
-            display: 'block',
-            color: 'var(--app-menu-link-text)',
-            textDecoration: 'none',
-            padding: '12px',
-            borderRadius: '8px',
-            background: 'var(--app-menu-link-bg)',
-          }}
-        >
-          {page.label}
-        </Link>
-      ))}
+    {fleetOpen && fleetMenus.map(page =>
+      page.id === 'financial-health-summary' && healthPages.length ? (
+        <details key={page.id} open={healthPages.some(item => location.pathname === '/' + item.id)}>
+          <summary className="app-menu-link app-menu-link-fleet" style={{ display: 'list-item', cursor: 'pointer', padding: '12px', color: 'var(--app-menu-link-text)' }}>
+            {page.label}
+          </summary>
+          <div style={{ paddingLeft: '16px' }}>
+            {renderToolLink({ ...page, label: 'Financial Health Summary' })}
+            {healthPages.map(renderToolLink)}
+          </div>
+        </details>
+      ) : renderToolLink(page)
+    )}
 
     {false && !isBorrowerSubscriber && !isLenderSubscriber && (
       <>
