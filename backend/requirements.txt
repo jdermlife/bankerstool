@@ -74,7 +74,7 @@ tqdm==4.67.3
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 tzdata==2025.3
-urllib3==2.7.0
+urllib3==2.8.1
 uvicorn==0.47.0
 watchdog==6.0.0
 Werkzeug==3.1.6
