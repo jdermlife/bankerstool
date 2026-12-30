@@ -115,6 +115,7 @@ const PermissionManagementPage = lazy(() => import('./pages/admin/PermissionMana
 const LoanRepository2 = lazy(() => import('./pages/admin/LoanRepository2'))
 const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHealthMultiProductPage'))
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
+const ModuleDashboard = lazy(() => import('./pages/dashboard/ModuleDashboard'))
 const FinanceDashboard = lazy(() => import('./pages/dashboard/FinanceDashboard'))
 const FraudDashboard = lazy(() => import('./pages/admin/FraudDashboard'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
@@ -155,6 +156,8 @@ const menuLinks: MenuLink[] = [
   { id: 'corporate-profile', label: 'Corporate Profile' },
   { id: 'lending-scorecard', label: 'Credit Health Score' },
   { id: 'net-worth-positioning', label: 'Wealth Building Score' },
+  { id: 'treasury', label: 'Treasury Dashboard' },
+  { id: 'collections', label: 'Collections Dashboard' },
   { id: 'finance', label: 'Finance Dashboard' },
   { id: 'budget-expense-tracker', label: 'Budget Tracker' },
   { id: 'loan-monitoring', label: 'Resource Optimizer' },
@@ -1568,6 +1571,14 @@ const isSignedIn = authReady && Boolean(currentUser)
               }
             />
 
+            {showSuite && getSuiteMenus(suitePages).filter(menu => menu.pages.length && menu.home !== 'finance').map(menu => (
+              <Route key={menu.home} path={'/' + menu.home} element={
+                <ProtectedRoute>
+                  <ModuleDashboard key={menu.home} menu={menu} pages={suitePages}
+                    username={currentUser?.username ?? 'Account'} onLogout={handleTopbarLogout} />
+                </ProtectedRoute>
+              } />
+            ))}
             <Route
               path="/finance"
               element={

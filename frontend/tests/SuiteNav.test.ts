@@ -6,7 +6,7 @@ describe('suite navigation', () => {
     const menus = getSuiteMenus([])
     expect(menus).toHaveLength(12)
     expect(menus.filter(menu => !menu.configured).map(menu => menu.name))
-      .toEqual(['Collections', 'Treasury'])
+      .toEqual([])
     expect(menus.every(menu => !menu.pages.length)).toBe(true)
   })
 

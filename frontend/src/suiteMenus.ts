@@ -13,18 +13,21 @@ const modules: Module[] = [
   ['Governance & Compliance', 'Risk & compliance', Gavel, ['compliance-ai', 'compliance', 'audit-trail']],
   ['Consumer Lending', 'Lending & recovery', Wallet, ['lending-scorecard', 'loan-monitoring', 'credit-health-multi-product', 'loan-repository-2', 'sme']],
   ['Enterprise Risk', 'Risk & compliance', ChartPie, ['risk-analysis', 'risk-management']],
-  ['Collections', 'Lending & recovery', Coins, []],
-  ['Treasury', 'Operations', Vault, []],
+  ['Collections', 'Lending & recovery', Coins, ['collections']],
+  ['Treasury', 'Operations', Vault, ['treasury']],
   ['Customer Service', 'Customer experience', Headphones, ['chat-assistant', 'send-email']],
   ['Finance & Accounting', 'Operations', Calculator, ['finance', 'budget-expense-tracker', 'bill-reminder', 'reports-statements']],
 ]
 
 export function getSuiteMenus(pages: Page[]) {
   const lookup = new Map(pages.map(page => [page.id, page]))
-  return modules.map(([name, domain, Icon, ids]) => ({
-    name, domain, Icon,
-    pages: ids.flatMap(id => lookup.get(id) ?? []),
-    configured: ids.length > 0,
-  }))
+  return modules.map(([name, domain, Icon, ids]) => {
+    const tools = ids.flatMap(id => lookup.get(id) ?? [])
+    const standalone = ['treasury', 'collections', 'finance'].includes(ids[0])
+    const home = standalone ? ids[0] : 'modules/' + name.toLowerCase().replace(/ & | /g, '-')
+    return { name, domain, Icon, home, pages: tools, configured: ids.length > 0 }
+  })
 }
+
+export type SuiteModule = ReturnType<typeof getSuiteMenus>[number]
 
