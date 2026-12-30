@@ -25,3 +25,34 @@
 @container (max-width: 850px) {
   .module-panels, .module-tools { grid-template-columns: 1fr; }
 }
+
+.fin .grc-drawer {
+  width: min(300px, 92vw);
+  background: #1b1917;
+  border-color: #6d5423;
+}
+.fin .grc-drawer .fin-line {
+  position: sticky;
+  top: 0;
+  padding: env(safe-area-inset-top) 10px 0 0;
+  background: #282216;
+}
+.fin .grc-drawer h3 {
+  background: #252119;
+  color: #d3b573;
+  border-color: #534221;
+  letter-spacing: .055em;
+}
+.fin .grc-drawer .fin-line h3 {
+  color: white;
+  font-size: 19px;
+  text-transform: none;
+  border: none;
+}
+.fin .grc-drawer a, .fin .grc-drawer button { min-height: 46px; }
+.fin .grc-drawer svg { flex: none; color: #d1bb8f; }
+.fin .grc-drawer a:hover, .fin .grc-drawer a[aria-current] {
+  background: #332e27;
+  box-shadow: inset 3px 0 #efc266;
+}
+.fin .grc-drawer a[aria-current] svg { color: #ffd33b; }

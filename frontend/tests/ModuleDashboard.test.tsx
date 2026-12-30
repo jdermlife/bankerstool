@@ -56,3 +56,27 @@ it.each(treasuryGroups.flatMap(([, items]) => [...items]))('opens %s and hides u
   fireEvent.click(screen.getByText('← Dashboard'))
   expect(screen.getByText('Recent Deals')).toBeTruthy()
 })
+
+it('shows each Governance & Compliance destination once across eight groups', () => {
+  const admin = ['compliance', 'audit-trail', 'admin-users', 'risk-management', 'compliance-ai', 'aml-kyc-scoring']
+    .map(id => ({ id, label: id }))
+  const menu = getSuiteMenus(admin).find(m => m.name === 'Governance & Compliance')!
+  const logout = vi.fn()
+  render(<MemoryRouter initialEntries={['/' + menu.home]}><ModuleDashboard menu={menu} pages={admin} username="Test" onLogout={logout} /></MemoryRouter>)
+  const dialog = document.querySelector('dialog')!
+  dialog.showModal = () => dialog.setAttribute('open', '')
+  dialog.close = () => dialog.removeAttribute('open')
+  fireEvent.click(screen.getByText('Menu'))
+  const links = Array.from(dialog.querySelectorAll('a'))
+  expect(dialog.querySelectorAll('div > div:not(.fin-line) > h3')).toHaveLength(8)
+  expect(new Set(links.map(link => link.textContent)).size).toBe(43)
+  expect(new Set(links.map(link => link.href)).size).toBe(43)
+  expect(links).toHaveLength(43)
+  expect(dialog.querySelector('a[href="/audit-trail"]')?.textContent).toBe('Audit Trail')
+  fireEvent.click(screen.getByText('Risk Register'))
+  expect(dialog.open).toBe(false)
+  expect(screen.getByText(/R-012/)).toBeTruthy()
+  fireEvent.click(screen.getByText('Menu'))
+  fireEvent.click(screen.getByText('Logout'))
+  expect(logout).toHaveBeenCalledOnce()
+})

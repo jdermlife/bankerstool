@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Bot, ChartColumn, FileText, History, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react'
 import type { Page, SuiteModule } from '../../suiteMenus'
 import { overviews, reports, treasuryGroups } from './moduleData'
+import { governanceGroups } from './governanceMenu'
 import './FinanceDashboard.css'
 import './ModuleDashboard.css'
 
@@ -25,12 +26,15 @@ export default function ModuleDashboard({ menu, pages, username, onLogout }: Pro
   const [compact, setCompact] = useState(false)
   const { overview: home, name, Icon } = menu
   const treasury = home === 'treasury'
+  const governance = home === 'modules/governance-compliance'
   const title = treasury ? 'Treasury Management' : name
   const { cards, description } = overviews[name]
   const tools = menu.pages.filter(page => page.id !== home)
   const panels = treasury ? treasuryPanels : home === 'collections' ? collections : []
   const groups = treasury ? treasuryGroups : home === 'collections' ? [['Recovery', collections] as const] : []
   const selected = params.get('report')
+  const sample = governance && governanceGroups.flatMap(([, entries]) => entries)
+    .find(([label]) => label === selected)?.[2]
   const report = groups.flatMap(([, items]) => [...items]).find(item => item === selected)
   const close = () => drawer.current?.close()
   const overview = '/' + home
@@ -45,10 +49,22 @@ export default function ModuleDashboard({ menu, pages, username, onLogout }: Pro
       <button aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}><Menu size={16} /> Menu</button>
       <div>Welcome, {username}<em>Region: Global</em></div>
     </div>
-    <dialog ref={drawer} className="fin-drawer" aria-label={name + ' menu'}
+    <dialog ref={drawer} className={governance ? 'fin-drawer grc-drawer' : 'fin-drawer'} aria-label={name + ' menu'}
       onClick={e => { if (e.target === e.currentTarget) close() }}>
       <div>
         <div className="fin-line"><h3>Navigation</h3><button aria-label="Close menu" onClick={close}><X /></button></div>
+        {governance ? governanceGroups.map(([heading, entries]) => <div key={heading}>
+          <h3>{heading}</h3>
+          {entries.map(([label, Symbol, destination]) => {
+            const to = typeof destination === 'string' ? destination : reportUrl(label)
+            if (to.startsWith('/') && to !== overview && to !== '/support' &&
+              !pages.some(page => '/' + page.id === to)) return null
+            const current = to === overview ? !selected : to === reportUrl(selected ?? '')
+            return <Link key={label} to={to} onClick={close} aria-current={current ? 'page' : undefined}>
+              <Symbol />{label}
+            </Link>
+          })}
+        </div>) : <>
         <h3>Dashboard</h3>
         <Link to={overview} onClick={close}><LayoutDashboard /> Main Dashboard</Link>
         <Link to="?report=Analytics" onClick={close}><ChartColumn /> Overview Analytics</Link>
@@ -62,6 +78,7 @@ export default function ModuleDashboard({ menu, pages, username, onLogout }: Pro
         {administration.map(([id, label, Symbol]) => pages.some(page => page.id === id) && !tools.some(tool => tool.id === id) &&
           <Link key={id} to={'/' + id} onClick={close}><Symbol />{label}</Link>)}
         <Link to="?report=Settings" onClick={close}><Settings /> System Settings</Link>
+        </>}
         <button onClick={() => { close(); onLogout() }}><LogOut /> Logout</button>
         <small>Quantech AI Architecture · {name}</small>
       </div>
@@ -69,8 +86,11 @@ export default function ModuleDashboard({ menu, pages, username, onLogout }: Pro
     <div className="fin-body">
       <h1><Icon /> {title} Dashboard</h1>
       <p className="fin-desc">{description} · Sample data</p>
-      {report || selected === 'Analytics' || selected === 'Settings' ? <section>
-        <div className="fin-line"><h2>{report || selected}</h2><Link to={overview}>← Dashboard</Link></div>
+      {Array.isArray(sample) ? <section>
+        <div className="fin-line"><h2>{selected}</h2><Link to={overview}>← Dashboard</Link></div>
+        {sample.map(line => <article key={line}>{line}</article>)}
+      </section> : report || selected === 'Analytics' || selected === 'Settings' ? <section>
+        <div className="fin-line"><h2>{governance ? selected === 'Analytics' ? 'Executive Summary' : 'System Settings' : report || selected}</h2><Link to={overview}>← Dashboard</Link></div>
         {report ? <Report name={report} /> : selected === 'Settings' ?
           <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)} /> Compact dashboard cards</label> :
           cards.map(([label, value, detail]) => <article key={label}><b>{label} · {value}</b><div>{detail}</div></article>)}
