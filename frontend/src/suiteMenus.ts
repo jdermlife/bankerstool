@@ -7,7 +7,7 @@ type Module = [string, string, LucideIcon, string[]]
 const modules: Module[] = [
   ['Core Banking', 'Operations', Landmark, ['dashboard', 'build-profile', 'profile-search']],
   ['Robo Advisor', 'Wealth', Bot, ['financial-decisions']],
-  ['Fraud Management', 'Risk & compliance', ShieldAlert, []],
+  ['Fraud Management', 'Risk & compliance', ShieldAlert, ['fraud-management']],
   ['AML & KYC', 'Risk & compliance', Scale, ['aml-kyc-scoring']],
   ['Private Banking', 'Wealth', Briefcase, ['net-worth-positioning', 'life-protect']],
   ['Governance & Compliance', 'Risk & compliance', Gavel, ['compliance-ai', 'compliance', 'audit-trail']],

@@ -115,6 +115,7 @@ const PermissionManagementPage = lazy(() => import('./pages/admin/PermissionMana
 const LoanRepository2 = lazy(() => import('./pages/admin/LoanRepository2'))
 const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHealthMultiProductPage'))
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
+const FraudManagementPage = lazy(() => import('./pages/admin/FraudManagementPage'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
 const AboutFilscoreMobilePage = lazy(() => import('./pages/admin/AboutFilscoreMobilePage'))
 const OverallBankProfilePage = lazy(() => import('./pages/admin/OverallBankProfilePage'))
@@ -183,6 +184,7 @@ const menuLinks: MenuLink[] = [
 
   /* ADMIN */
   { id: 'calculation', label: 'Calculation Models' },
+  { id: 'fraud-management', label: 'Fraud Management' },
   { id: 'aml-kyc-scoring', label: 'AML / KYC Scoring' },
   { id: 'credit-health-multi-product', label: 'Credit Health Multi' },
   { id: 'admin-users', label: 'User Management' },
@@ -578,6 +580,7 @@ const governanceMenus = [
 ]
 
 const adminMenus = [
+  'fraud-management',
   'calculation',
   'aml-kyc-scoring',
   'credit-health-multi-product',
@@ -594,6 +597,7 @@ const adminMenus = [
 ]
 
 const subscriberHiddenMenus = [
+  'fraud-management',
   'snapshot',
   'lease-scorecard',
   'insurance-management',
@@ -1928,6 +1932,14 @@ const isSignedIn = authReady && Boolean(currentUser)
               }
             />
 
+            <Route
+              path="/fraud-management"
+              element={
+                <ProtectedRoute roles={['admin']}>
+                  {currentUserId != null && <FraudManagementPage key={currentUserId} userId={String(currentUserId)} />}
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/aml-kyc-scoring"
               element={
