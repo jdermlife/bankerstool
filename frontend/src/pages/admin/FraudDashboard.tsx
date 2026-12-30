@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Activity, ArrowLeftRight, BarChart3, Bell, ShieldCheck } from 'lucide-react'
 import { loadCases } from './fraudCases'
 import FraudManagementPage from './FraudManagementPage'
+import FraudNavigation from './FraudNavigation'
 import './FraudDashboard.css'
 
 const samples = [
@@ -25,7 +26,10 @@ const caseLink = (id: string) => '?view=cases&id=' + encodeURIComponent(id)
 const time = (value: number) => new Date(value).toLocaleTimeString('en-GB')
 const risk = (score: number) => score >= 70 ? 'High' : score >= 40 ? 'Medium' : 'Low'
 
-export default function FraudDashboard({ userId }: { userId: string }) {
+type Props = { userId: string; username?: string; onLogout?: () => void }
+
+export default function FraudDashboard(props: Props) {
+  const { userId } = props
   const [params] = useSearchParams()
   if (params.get('view') === 'cases') {
     return <>
@@ -33,10 +37,10 @@ export default function FraudDashboard({ userId }: { userId: string }) {
       <FraudManagementPage userId={userId} initialId={params.get('id') ?? ''} />
     </>
   }
-  return <Overview userId={userId} />
+  return <Overview {...props} />
 }
 
-function Overview({ userId }: { userId: string }) {
+function Overview({ userId, username, onLogout }: Props) {
   const [cases, setCases] = useState(() => loadCases(userId))
   const [updated, setUpdated] = useState(Date.now)
   const [expanded, setExpanded] = useState(false)
@@ -69,12 +73,29 @@ function Overview({ userId }: { userId: string }) {
   ].filter(row => [row.id, row.merchant, row.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const csv = ['Risk,Count', ...distribution.map(d => d.name + ',' + d.count)].join('\n')
 
-  return <div className="fd">
+  function showSection(section: string) {
+    if (section === 'transactions') {
+      setAdvanced(true)
+      setAllRows(true)
+    }
+    if (section === 'alerts') setExpanded(true)
+    requestAnimationFrame(() => {
+      const panel = document.getElementById('fd-' + section)
+      panel?.scrollIntoView?.({ block: 'start' })
+      const target = panel?.querySelector<HTMLInputElement>('input[type=search]') ?? panel
+      target?.focus({ preventScroll: true })
+    })
+  }
+
+  return <div className="fd" id="fd-executive" tabIndex={-1}>
     <div className="fd-head">
       <ShieldCheck size={38} />
       <div><h1>FraudGuard Pro</h1>Enterprise Fraud Management System</div>
       <span>● All systems operational · Demo</span>
+      <div className="fd-user">{username ?? 'Admin User'}<small>Environment: Demo</small></div>
       <Link to="?view=cases">Manage Cases</Link>
+      <FraudNavigation alerts={alerts.length} activeCases={cases.filter(c => c.status === 'Flagged').length}
+        onSection={showSection} onLogout={onLogout} />
     </div>
     <aside>
       <strong>Fraud Robo Agent Alert</strong> · In this demo, 98% of transactions over the last two weeks were regular.
@@ -92,7 +113,7 @@ function Overview({ userId }: { userId: string }) {
     <p>Sample dashboard with local demo cases · Last refreshed {time(updated)}</p>
     <div className="fd-grid">
       <div>
-        <section>
+        <section id="fd-alerts" tabIndex={-1}>
           <div className="fd-title">
             <h2><Bell /> Real-time Alerts</h2>
             <button onClick={() => { setCases(loadCases(userId)); setUpdated(Date.now()) }}>Refresh</button>
@@ -110,7 +131,7 @@ function Overview({ userId }: { userId: string }) {
           </div>)}
           <button onClick={() => setExpanded(!expanded)}>{expanded ? 'Collapse Alerts' : 'View All Alerts'}</button>
         </section>
-        <section>
+        <section id="fd-health" tabIndex={-1}>
           <h2><Activity /> System Health</h2>
           <div className="fd-health">
             <div>API Uptime<strong>99.98%</strong></div>
@@ -124,7 +145,7 @@ function Overview({ userId }: { userId: string }) {
         </section>
       </div>
       <div>
-        <section>
+        <section id="fd-distribution" tabIndex={-1}>
           <div className="fd-title">
             <h2><BarChart3 /> Risk Distribution</h2>
             <a download="risk-distribution.csv" href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv)}>Export</a>
@@ -137,7 +158,7 @@ function Overview({ userId }: { userId: string }) {
             </div>)}
           </div>
         </section>
-        <section>
+        <section id="fd-transactions" tabIndex={-1}>
           <div className="fd-title">
             <h2><ArrowLeftRight /> Recent Transactions</h2>
             <button aria-expanded={advanced} onClick={() => { setAdvanced(!advanced); setQuery('') }}>Advanced</button>
@@ -162,6 +183,10 @@ function Overview({ userId }: { userId: string }) {
         </section>
       </div>
     </div>
-    <small>Quantech AI Architecture © 2026 · FraudGuard Pro v3.2.1</small>
+    <div className="fd-footer">
+      <small>Quantech AI Architecture © 2026 · FraudGuard Pro v3.2.1</small>
+      <Link to="/compliance">Compliance Documentation</Link>
+      <button onClick={() => showSection('health')}>System Status</button>
+    </div>
   </div>
 }

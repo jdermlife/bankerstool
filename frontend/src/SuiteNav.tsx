@@ -8,7 +8,7 @@ export function SuiteNav({ pages, closeMenu, mobileNavigation }: { pages: Page[]
   const dialog = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
   const menus = getSuiteMenus(pages)
-  const active = menus.find(menu => pathname === '/' + menu.home || menu.pages.some(page => pathname === '/' + page.id))
+  const active = menus.find(menu => pathname === '/' + menu.overview || menu.pages.some(page => pathname === '/' + page.id))
   const close = () => {
     closeMenu()
     if (mobileNavigation?.current?.open) mobileNavigation.current.close()

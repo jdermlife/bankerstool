@@ -24,8 +24,9 @@ export function getSuiteMenus(pages: Page[]) {
   return modules.map(([name, domain, Icon, ids]) => {
     const tools = ids.flatMap(id => lookup.get(id) ?? [])
     const standalone = ['treasury', 'collections', 'finance'].includes(ids[0])
-    const home = standalone ? ids[0] : 'modules/' + name.toLowerCase().replace(/ & | /g, '-')
-    return { name, domain, Icon, home, pages: tools, configured: ids.length > 0 }
+    const overview = standalone ? ids[0] : 'modules/' + name.toLowerCase().replace(/ & | /g, '-')
+    const home = ids[0] === 'fraud-management' ? ids[0] : overview
+    return { name, domain, Icon, home, overview, pages: tools, configured: ids.length > 0 }
   })
 }
 

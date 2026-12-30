@@ -18,7 +18,7 @@ it('shows only permitted modules and the active module’s permitted pages in th
   const rail = document.getElementById('suite-rail')!
   expect(rail.querySelector('a.selected')?.getAttribute('href')).toBe('/finance')
   expect(rail.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/bill-reminder')
-  expect(rail.querySelector('a[href="/modules/fraud-management"]')).toBeNull()
+  expect(rail.querySelector('a[href="/fraud-management"]')).toBeNull()
   expect(rail.querySelector('a[href="/reports-statements"]')).toBeNull()
 })
 
@@ -28,13 +28,15 @@ it('links all twelve suite tiles to distinct dashboards', () => {
   expect(new Set(links).size).toBe(12)
   expect(links).toEqual(menus.map(menu => '/' + menu.home))
   expect(links).toContain('/treasury')
+  expect(links).toContain('/fraud-management')
+  expect(menus.find(menu => menu.home === 'fraud-management')?.overview).toBe('modules/fraud-management')
   expect(links).toContain('/finance')
 })
 
 it.each(menus.filter(menu => menu.home !== 'finance'))('renders $name and keeps its existing tools', menu => {
   render(<MemoryRouter><ModuleDashboard menu={menu} pages={pages} username="Test" onLogout={vi.fn()} /></MemoryRouter>)
   expect(document.querySelectorAll('.fin-cards article')).toHaveLength(4)
-  for (const tool of menu.pages.filter(p => p.id !== menu.home)) {
+  for (const tool of menu.pages.filter(p => p.id !== menu.overview)) {
     expect(document.querySelector('.module-tools a[href="/' + tool.id + '"]')).toBeTruthy()
   }
 })

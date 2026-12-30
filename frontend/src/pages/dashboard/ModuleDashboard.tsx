@@ -23,7 +23,7 @@ export default function ModuleDashboard({ menu, pages, username, onLogout }: Pro
   const drawer = useRef<HTMLDialogElement>(null)
   const [params] = useSearchParams()
   const [compact, setCompact] = useState(false)
-  const { home, name, Icon } = menu
+  const { overview: home, name, Icon } = menu
   const treasury = home === 'treasury'
   const title = treasury ? 'Treasury Management' : name
   const { cards, description } = overviews[name]

@@ -89,3 +89,70 @@
 @container (max-width: 400px) {
   .fd-stats { grid-template-columns: 1fr; }
 }
+.fd, .fd section { scroll-margin-top: 150px; }
+.fd-user small, .fd-menu small { display: block; font-size: 12px; opacity: .8; }
+.fd-footer, .fd-head > button, .fd-menu-title, .fd .fd-menu :is(a,button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fd-footer { flex-wrap: wrap; }
+.fd-menu {
+  position: fixed;
+  inset: 0;
+  margin: 0 0 0 auto;
+  width: min(340px, 96vw);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid #334155;
+  background: #152339;
+  color: #f8fafc;
+  box-shadow: -5px 0 25px #0f172a33;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.fd-menu::backdrop { background: #02091499; }
+.fd-menu nav { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.fd-menu-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+  background: #081222;
+  font-size: 17px;
+  font-weight: 700;
+}
+.fd-menu h3 {
+  padding: 11px 20px;
+  background: #101c30;
+  color: #efc266;
+  margin: 0;
+  font: 700 12px/1.5 'Segoe UI', sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.fd .fd-menu :is(a,button) {
+  min-height: 44px;
+  width: 100%;
+  padding: 12px 20px;
+  font: 500 14px/1.5 'Segoe UI', sans-serif;
+  text-align: left;
+  color: #f1f5f9;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+.fd .fd-menu-title button { width: auto; margin-left: auto; padding: 8px; }
+.fd .fd-menu :is(a,button):hover { background: #254571; }
+.fd .fd-menu [aria-current=page] { background: #174b8c; box-shadow: inset 3px 0 #efc266; }
+.fd-menu svg { flex: none; }
+.fd-menu a svg:last-child { margin-left: auto; color: #b6cdec; }
+.fd-menu b { margin-left: auto; font-size: 12px; background: #b42337; border-radius: 20px; padding: 1px 8px; }
+.fd-menu a b { background: #f5c558; color: #172032; }
+@container (max-width: 540px) {
+  .fd-head { padding: 14px; }
+  .fd-user { width: 100%; }
+}

@@ -1587,7 +1587,7 @@ const enterprise = isSignedIn && showSuite && !isLoginRoute && !isLandingRoute
             />
 
             {showSuite && getSuiteMenus(suitePages).filter(menu => menu.pages.length && menu.home !== 'finance').map(menu => (
-              <Route key={menu.home} path={'/' + menu.home} element={
+              <Route key={menu.home} path={'/' + menu.overview} element={
                 <ProtectedRoute>
                   <ModuleDashboard key={menu.home} menu={menu} pages={suitePages}
                     username={currentUser?.username ?? 'Account'} onLogout={handleTopbarLogout} />
@@ -1972,7 +1972,8 @@ const enterprise = isSignedIn && showSuite && !isLoginRoute && !isLandingRoute
               path="/fraud-management"
               element={
                 <ProtectedRoute roles={['admin']}>
-                  {currentUserId != null && <FraudDashboard key={currentUserId} userId={String(currentUserId)} />}
+                  {currentUserId != null && <FraudDashboard key={currentUserId} userId={String(currentUserId)}
+                    username={currentUser?.username} onLogout={handleTopbarLogout} />}
                 </ProtectedRoute>
               }
             />
