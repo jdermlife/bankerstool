@@ -1,26 +1,48 @@
-﻿import { useRef } from 'react'
+﻿import { useRef, type RefObject } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { LayoutGrid, X } from 'lucide-react'
+import { House, LayoutGrid, X } from 'lucide-react'
 import { getSuiteMenus, type Page } from './suiteMenus'
 import './SuiteNav.css'
 
-export function SuiteNav({ pages, closeMenu }: { pages: Page[]; closeMenu: () => void }) {
+export function SuiteNav({ pages, closeMenu, mobileNavigation }: { pages: Page[]; closeMenu: () => void; mobileNavigation?: RefObject<HTMLDialogElement> }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { pathname } = useLocation()
   const menus = getSuiteMenus(pages)
   const active = menus.find(menu => pathname === '/' + menu.home || menu.pages.some(page => pathname === '/' + page.id))
-  return (
-    <nav className="suite-nav" aria-label="Bankers Tool">
-      <button type="button" aria-haspopup="dialog" onClick={() => {
-        closeMenu()
+  const close = () => {
+    closeMenu()
+    if (mobileNavigation?.current?.open) mobileNavigation.current.close()
+  }
+  const links = (
+    <nav className="bank-navigation" aria-label="Bankers Tool">
+      <NavLink to="/financial-health-summary" title="Home" onClick={close}><House /><span>Home</span></NavLink>
+      <button type="button" aria-haspopup="dialog" title="All modules" onClick={() => {
+        close()
         dialog.current?.showModal()
-      }}><LayoutGrid size={17} /> All modules</button>
-      <NavLink to="/financial-health-summary" onClick={closeMenu}>Home</NavLink>
-      <strong>{active?.name ?? 'Suite overview'}</strong>
-      {active?.home.startsWith('modules/') && <NavLink to={'/' + active.home} onClick={closeMenu}>Overview</NavLink>}
-      {active?.pages.map(page => (
-        <NavLink key={page.id} to={'/' + page.id} onClick={closeMenu}>{page.label}</NavLink>
-      ))}
+      }}><LayoutGrid /><span>All modules</span></button>
+      <p>Banking modules</p>
+      {menus.filter(menu => menu.pages.length).map(menu => {
+        const current = active === menu
+        return <div key={menu.home}>
+          <NavLink to={'/' + menu.home} title={menu.name} onClick={close}
+            className={current ? 'selected' : ''}>
+            <menu.Icon /><span>{menu.name}</span>
+          </NavLink>
+          {current && menu.pages.filter(page => page.id !== menu.home).map(page =>
+            <NavLink className="bank-subpage" key={page.id} to={'/' + page.id} onClick={close}>{page.label}</NavLink>
+          )}
+        </div>
+      })}
+    </nav>
+  )
+  return (
+    <>
+      <aside id="suite-rail">{links}</aside>
+      {mobileNavigation && <dialog className="bank-drawer" ref={mobileNavigation} aria-label="Banking navigation"
+        onClick={event => { if (event.target === event.currentTarget) close() }}>
+        <div className="bank-drawer-title">BANKERS TOOL<button type="button" aria-label="Close navigation" onClick={close}><X /></button></div>
+        {links}
+      </dialog>}
       <dialog ref={dialog} className="suite-dialog" aria-labelledby="suite-title">
         <div className="suite-heading">
           <div>Bankers Tool<h2 id="suite-title">Enterprise Banking AI Suite</h2></div>
@@ -40,6 +62,6 @@ export function SuiteNav({ pages, closeMenu }: { pages: Page[]; closeMenu: () =>
           })}
         </div>
       </dialog>
-    </nav>
+    </>
   )
 }

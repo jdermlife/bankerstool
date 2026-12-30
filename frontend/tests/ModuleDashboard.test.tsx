@@ -12,6 +12,16 @@ const pages = ['treasury', 'collections', 'dashboard', 'financial-decisions', 'f
 const menus = getSuiteMenus(pages)
 afterEach(cleanup)
 
+it('shows only permitted modules and the active module’s permitted pages in the sidebar', () => {
+  const allowed = ['finance', 'bill-reminder', 'treasury'].map(id => ({ id, label: id }))
+  render(<MemoryRouter initialEntries={['/bill-reminder']}><SuiteNav pages={allowed} closeMenu={vi.fn()} /></MemoryRouter>)
+  const rail = document.getElementById('suite-rail')!
+  expect(rail.querySelector('a.selected')?.getAttribute('href')).toBe('/finance')
+  expect(rail.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/bill-reminder')
+  expect(rail.querySelector('a[href="/modules/fraud-management"]')).toBeNull()
+  expect(rail.querySelector('a[href="/reports-statements"]')).toBeNull()
+})
+
 it('links all twelve suite tiles to distinct dashboards', () => {
   render(<MemoryRouter><SuiteNav pages={pages} closeMenu={vi.fn()} /></MemoryRouter>)
   const links = Array.from(document.querySelectorAll('.suite-grid a'), a => a.getAttribute('href'))

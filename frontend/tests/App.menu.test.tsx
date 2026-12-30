@@ -93,6 +93,27 @@ describe('App account menu accordions', () => {
     cleanup()
   })
 
+  it('collapses the enterprise sidebar and opens the mobile banking drawer', async () => {
+    render(<MemoryRouter initialEntries={['/menu-test']}><App /></MemoryRouter>)
+    const toggle = await screen.findByRole('button', { name: 'Collapse sidebar' })
+    const rail = document.getElementById('suite-rail')!
+    expect(rail.querySelectorAll('a')).toHaveLength(13)
+    expect(rail.querySelector('a[href="/treasury"]')).toBeTruthy()
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(rail.closest('.rail-collapsed')).toBeTruthy()
+    fireEvent.click(toggle)
+    expect(rail.closest('.rail-collapsed')).toBeNull()
+    const drawer = document.querySelector<HTMLDialogElement>('.bank-drawer')!
+    drawer.showModal = () => drawer.setAttribute('open', '')
+    drawer.close = () => drawer.removeAttribute('open')
+    fireEvent.click(screen.getByRole('button', { name: 'Open banking navigation' }))
+    expect(drawer.open).toBe(true)
+    expect(drawer.querySelector('a[href="/finance"]')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Close navigation' }))
+    expect(drawer.open).toBe(false)
+  })
+
   it('collapses Administration and Profile while keeping Sign Out visible', async () => {
     render(
       <MemoryRouter initialEntries={['/menu-test']}>

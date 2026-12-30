@@ -1,6 +1,7 @@
 import { SuiteNav } from './SuiteNav'
 import { getSuiteMenus } from './suiteMenus'
-import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { fetchCurrentUser, getAuthToken, getMyStoreEntitlements, getMySubscription, logout, type LoginResponse } from './api'
@@ -529,6 +530,8 @@ function App() {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [railCollapsed, setRailCollapsed] = useState(false)
+  const mobileNavigation = useRef<HTMLDialogElement>(null)
   const [currentUser, setCurrentUser] = useState<LoginResponse['user'] | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
@@ -728,6 +731,7 @@ const isLandingRoute = location.pathname === '/'
 const isPaymentSuccessRoute = ['/payment-success', '/payment/success', '/payment/cancel'].includes(location.pathname)
 const shouldShowBackButton = !['/', '/dashboard', '/lending-scorecard', '/login'].includes(location.pathname)
 const isSignedIn = authReady && Boolean(currentUser)
+const enterprise = isSignedIn && showSuite && !isLoginRoute && !isLandingRoute
 
   useEffect(() => {
     const token = getAuthToken()
@@ -847,15 +851,26 @@ const isSignedIn = authReady && Boolean(currentUser)
   }, [isPaymentSuccessRoute, navigate])
 
   return (
-    <div className="app-shell">
+    <div className={enterprise ? 'app-shell enterprise' + (railCollapsed ? ' rail-collapsed' : '') : 'app-shell'}>
       {/* TOP NAVIGATION */}
       {!isLoginRoute && !isLandingRoute ? (
       <header className="sidebar">
         <div className="app-topbar-row">
+          {enterprise && <>
+            <button type="button" className="rail-toggle" aria-controls="suite-rail"
+              aria-label={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!railCollapsed} onClick={() => setRailCollapsed(value => !value)}>
+              {railCollapsed ? <PanelLeftOpen size={21} /> : <PanelLeftClose size={21} />}
+            </button>
+            <button type="button" className="rail-toggle mobile-toggle" aria-label="Open banking navigation"
+              aria-haspopup="dialog" onClick={() => { closeMenu(); mobileNavigation.current?.showModal() }}>
+              <Menu size={22} />
+            </button>
+          </>}
           {/* BRAND */}
           <div className="app-brand-block">
             <div className="app-brand-lockup">
-              <img className="app-brand-mark" src={brandLogoDataUri} alt="Financial Health logo" />
+              <img className="app-brand-mark" src={brandLogoDataUri} alt={showSuite ? 'Bankers Tool logo' : 'Financial Health logo'} />
               <div className="app-brand-text">
                 <h2 className="app-brand-title">{showSuite ? 'BANKERS TOOL' : 'FINANCIAL HEALTH'}</h2>
                 <div className="app-brand-subtitle-row">
@@ -1324,8 +1339,8 @@ const isSignedIn = authReady && Boolean(currentUser)
 
 </header>
       ) : null}
-      {isSignedIn && showSuite && !isLoginRoute && !isLandingRoute && (
-        <SuiteNav pages={suitePages} closeMenu={closeMenu} />
+      {enterprise && (
+        <SuiteNav pages={suitePages} closeMenu={closeMenu} mobileNavigation={mobileNavigation} />
       )}
   {/* PAGE CONTENT */}
       <main className={`content${isLoginRoute ? ' content-login' : ''}${isLandingRoute ? ' content-landing' : ''}`}>
