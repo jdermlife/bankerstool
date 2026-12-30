@@ -24,6 +24,7 @@ from app.services.build_profile_completion_notification_service import (
 DRAFT_TTL = timedelta(days=30)
 
 _require_fraud_admin = require_roles("admin")
+_require_enterprise_user = require_roles("admin", "subscriber", "subscriber_lender")
 
 
 def _check_draft_scope(
@@ -32,6 +33,8 @@ def _check_draft_scope(
 ) -> None:
     if scope == "fraud-simulation":
         _require_fraud_admin(user)
+    elif scope == "enterprise-risk":
+        _require_enterprise_user(user)
 
 
 router = APIRouter(

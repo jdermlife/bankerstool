@@ -117,6 +117,7 @@ const LoanRepository2 = lazy(() => import('./pages/admin/LoanRepository2'))
 const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHealthMultiProductPage'))
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
 const ModuleDashboard = lazy(() => import('./pages/dashboard/ModuleDashboard'))
+const EnterpriseRisk = lazy(() => import('./pages/dashboard/enterprise/EnterpriseRisk'))
 const FinanceDashboard = lazy(() => import('./pages/dashboard/FinanceDashboard'))
 const FraudDashboard = lazy(() => import('./pages/admin/FraudDashboard'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
@@ -1589,8 +1590,11 @@ const enterprise = isSignedIn && showSuite && !isLoginRoute && !isLandingRoute
             {showSuite && getSuiteMenus(suitePages).filter(menu => menu.pages.length && menu.home !== 'finance').map(menu => (
               <Route key={menu.home} path={'/' + menu.overview} element={
                 <ProtectedRoute>
-                  <ModuleDashboard key={menu.home} menu={menu} pages={suitePages}
-                    username={currentUser?.username ?? 'Account'} onLogout={handleTopbarLogout} />
+                  {menu.home === 'modules/enterprise-risk' && !new URLSearchParams(location.search).has('report') && currentUserId != null
+                    ? <EnterpriseRisk menu={menu} pages={suitePages} userId={String(currentUserId)}
+                        username={currentUser?.username ?? 'Account'} onLogout={handleTopbarLogout} />
+                    : <ModuleDashboard key={menu.home} menu={menu} pages={suitePages}
+                        username={currentUser?.username ?? 'Account'} onLogout={handleTopbarLogout} />}
                 </ProtectedRoute>
               } />
             ))}

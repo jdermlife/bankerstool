@@ -92,6 +92,21 @@ def test_fraud_simulation_requires_admin_and_isolates_owners(autosave_client):
     assert client.delete(url).status_code == 204
 
 
+def test_enterprise_risk_draft_follows_suite_roles_and_ownership(autosave_client):
+    client, active_user, _ = autosave_client
+    url = "/api/drafts/enterprise-risk/1-development"
+    body = {"payload": [0, 2], "expected_revision": 0}
+    active_user["value"] = CurrentUser(id=1, username="test", role="subscriber_borrower")
+    assert client.get(url).status_code == 403
+    assert client.put(url, json=body).status_code == 403
+    assert client.delete(url).status_code == 403
+    for owner_id, role in enumerate(["admin", "subscriber_lender", "subscriber"], 1):
+        active_user["value"] = CurrentUser(id=owner_id, username=role, role=role)
+        assert client.get(url).status_code == 404
+        assert client.put(url, json=body).status_code == 200
+        assert client.get(url).json()["payload"] == [0, 2]
+
+
 def test_create_update_and_stale_revision_conflict(autosave_client):
     client, _active_user, _testing_session = autosave_client
     draft_url = "/api/drafts/loan-application/new"
