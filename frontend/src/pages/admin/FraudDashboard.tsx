@@ -1,10 +1,12 @@
-﻿import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+﻿import { lazy, useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Activity, ArrowLeftRight, BarChart3, Bell, ShieldCheck } from 'lucide-react'
 import { loadCases } from './fraudCases'
 import FraudManagementPage from './FraudManagementPage'
 import FraudNavigation from './FraudNavigation'
 import './FraudDashboard.css'
+
+const FraudWorkspace = lazy(() => import('./fraud/FraudWorkspace'))
 
 const samples = [
   ['14:28:15', 'TXN-A7B9C2', 'Luxury Watch Store', 24500, 92, 'Flagged'],
@@ -31,6 +33,8 @@ type Props = { userId: string; username?: string; onLogout?: () => void }
 export default function FraudDashboard(props: Props) {
   const { userId } = props
   const [params] = useSearchParams()
+  const { tool } = useParams()
+  if (tool) return <FraudWorkspace {...props} key={tool} page={tool} />
   if (params.get('view') === 'cases') {
     return <>
       <Link className="fd-back" to="/fraud-management">← Executive Dashboard</Link>
@@ -72,6 +76,12 @@ function Overview({ userId, username, onLogout }: Props) {
     ...samples.map(([clock, id, merchant, amount, score, status]) => ({ clock, id, merchant, amount, score, status, link: '' })),
   ].filter(row => [row.id, row.merchant, row.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const csv = ['Risk,Count', ...distribution.map(d => d.name + ',' + d.count)].join('\n')
+
+  const [params] = useSearchParams()
+  const section = params.get('section')
+  useEffect(() => {
+    if (section && ['executive', 'alerts', 'health', 'transactions', 'distribution'].includes(section)) showSection(section)
+  }, [section])
 
   function showSection(section: string) {
     if (section === 'transactions') {

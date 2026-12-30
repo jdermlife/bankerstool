@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.fastapi_auth import CurrentUser, require_authenticated_user
+from app.fastapi_auth import CurrentUser, require_authenticated_user, require_roles
 from app.models.autosave_draft import AutosaveDraft
 from app.schemas.autosave_draft_schema import (
     AutosaveDraftResponse,
@@ -23,7 +23,22 @@ from app.services.build_profile_completion_notification_service import (
 
 DRAFT_TTL = timedelta(days=30)
 
-router = APIRouter(prefix="/drafts", tags=["Autosave Drafts"])
+_require_fraud_admin = require_roles("admin")
+
+
+def _check_draft_scope(
+    scope: str,
+    user: CurrentUser = Depends(require_authenticated_user),
+) -> None:
+    if scope == "fraud-simulation":
+        _require_fraud_admin(user)
+
+
+router = APIRouter(
+    prefix="/drafts",
+    tags=["Autosave Drafts"],
+    dependencies=[Depends(_check_draft_scope)],
+)
 
 
 def _owned_draft_query(

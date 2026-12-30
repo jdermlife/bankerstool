@@ -1969,7 +1969,7 @@ const enterprise = isSignedIn && showSuite && !isLoginRoute && !isLandingRoute
             />
 
             <Route
-              path="/fraud-management"
+              path="/fraud-management/:tool?"
               element={
                 <ProtectedRoute roles={['admin']}>
                   {currentUserId != null && <FraudDashboard key={currentUserId} userId={String(currentUserId)}

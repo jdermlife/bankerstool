@@ -1,0 +1,30 @@
+﻿.fa-analysis .fa-heat button {
+  width: 100%;
+  min-width: 72px;
+  border: 2px solid transparent;
+  color: #163450;
+  font-weight: 650;
+}
+.fa-analysis .fa-heat button[aria-pressed="true"] { border-color: #184e83; }
+.fa-analysis .fa-plot {
+  display: block;
+  width: min(100%, 720px);
+  margin: 16px auto;
+  font: 15px system-ui, sans-serif;
+  background: #f5f8fc;
+  border-radius: 10px;
+}
+.fa-analysis .fa-plot g[role="button"] { cursor: pointer; }
+.fa-analysis .fa-plot g[role="button"]:is(:hover, :focus) rect { stroke: #124485; stroke-width: 2; }
+.fa-analysis .fa-meter {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 2fr 64px;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.fa-analysis .fa-meter meter { height: 22px; width: 100%; min-width: 0; }
+@media print {
+  .fa-analysis button, .fa-analysis label { display: none; }
+  .fa-analysis td button { display: inline; }
+}

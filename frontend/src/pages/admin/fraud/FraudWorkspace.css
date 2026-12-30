@@ -1,0 +1,55 @@
+.fraud-tools {
+  --ft-line: #dce4ee;
+  color: #203653;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fraud-tools section {
+  border: 1px solid var(--ft-line);
+  margin-bottom: 18px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.fraud-tools :is(section, form, article) > :first-child { margin-top: 0; }
+.fraud-tools h2, .fraud-tools h3 { color: #152e50; margin: 14px 0; font-size: 18px; }
+.fraud-tools h3 { font-size: 16px; }
+.fraud-tools :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  color: #142845;
+  border: 1px solid #b7c7da;
+  border-radius: 7px;
+  font: 400 14px/1.5 system-ui;
+  background: white;
+  box-sizing: border-box;
+}
+.fraud-tools input:is([type=checkbox],[type=radio]) { width: auto; accent-color: #18559b; }
+.fraud-tools textarea { min-height: 108px; }
+.fraud-tools label { display: block; min-width: 0; margin: 8px 0; color: #354c69; font-weight: 600; font-size: 14px; }
+.fraud-tools :is(fieldset, article, details) { margin: 12px 0; padding: 14px; min-width: 0; border: 1px solid var(--ft-line); border-radius: 9px; }
+.fraud-tools summary { cursor: pointer; font-weight: 600; }
+.fraud-tools button, .fraud-tools a { min-height: 36px; margin: 3px 2px; }
+.fraud-tools button:is([type=submit],[aria-pressed=true],[aria-selected=true]) { background: #164d90; color: white; }
+.fraud-tools button:disabled { cursor: not-allowed; opacity: .55; }
+.fraud-tools :is(button,a,input,select,textarea):focus-visible { outline: 3px solid #3774be; outline-offset: 2px; }
+.fraud-tools [role=status], .fraud-tools [role=alert] { padding: 10px 14px; background: #ebf4ff; border-radius: 6px; }
+.fraud-tools [role=alert], .fd > [role=alert] { color: #9b251c; background: #fff1ed; }
+.ft-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
+.ft-row > label { flex: 1 1 150px; }
+.ft-grid, .ft-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(320px,100%),1fr)); gap: 14px; margin: 14px 0; }
+.ft-grid > *, .ft-stats > * { min-width: 0; }
+.ft-stats { grid-template-columns: repeat(auto-fit,minmax(min(148px,100%),1fr)); }
+.ft-stats > * { padding: 14px; background: #f4f8fe; border-radius: 9px; border-top: 3px solid #d1a653; }
+.ft-stats strong { display: block; color: #17477a; font-size: 21px; }
+.ft-table { overflow: auto; max-height: 520px; }
+.ft-table table { min-width: 560px; }
+.ft-table th { position: sticky; top: 0; }
+.ft-muted { color: #52667e; font-size: 14px; }
+.fd .fd-head > div > a { padding: 0; color: #f4cf7e; border: 0; background: transparent; }
+@media print {
+  .fraud-tools button, .fraud-tools label, .fd-head > button, .fd-head > a { display: none; }
+  .ft-table { max-height: none; overflow: visible; }
+}

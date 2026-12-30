@@ -1,4 +1,4 @@
-import { loadCases, type Case, type Status } from './fraudCases'
+import { evaluate, loadCases, saveCases, type Case, type Status } from './fraudCases'
 import { useState, type FormEvent } from 'react'
 import { BarChart3, Inbox, ListChecks, PlusCircle, ShieldCheck } from 'lucide-react'
 import './FraudManagementPage.css'
@@ -10,31 +10,7 @@ const levels = ['High', 'Medium', 'Low']
 const level = (item: Case) => item.score >= 70 ? 'High' : item.score >= 40 ? 'Medium' : 'Low'
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
-function evaluate(data: FormData, cases: Case[]): Case {
-  const field = (name: string) => String(data.get(name)).trim()
-  const customer = field('customer')
-  const amount = Number(field('amount'))
-  const merchant = field('merchant')
-  const time = Date.now()
-  const count = 1 + cases.filter(c => c.customer === customer && time - c.time < 3600000).length
-  const flags: string[] = []
-  let score = 0
-  function flag(name: string, points: number) {
-    flags.push(name)
-    score += points
-  }
-  if (amount > 5000) flag('High value', amount > 20000 ? 50 : 30)
-  if (count > 5) flag('Velocity check', count > 10 ? 50 : 30)
-  if (['Russia', 'China', 'Brazil', 'Nigeria'].includes(field('country'))) flag('Location anomaly', 50)
-  if (['unknown_store', 'suspicious_vendor', 'darkweb_market'].includes(merchant.toLowerCase())) {
-    flag('Suspicious merchant', 30)
-  }
-  return { id: field('id'), customer, time, amount, merchant, flags,
-    score: Math.min(score, 100), status: score > 70 ? 'Flagged' : 'Approved' }
-}
-
 export default function FraudManagementPage({ userId, initialId = '' }: { userId: string; initialId?: string }) {
-  const key = 'fraudguard.demo.' + userId
   const [cases, setCases] = useState(() => loadCases(userId))
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
@@ -53,7 +29,7 @@ export default function FraudManagementPage({ userId, initialId = '' }: { userId
   function save(next: Case[]) {
     setCases(next)
     try {
-      localStorage.setItem(key, JSON.stringify(next))
+      saveCases(userId, next)
       setError('')
     } catch { setError('Browser storage unavailable. Changes will be lost when you leave.') }
   }

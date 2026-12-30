@@ -73,6 +73,25 @@ def test_drafts_require_authentication():
     engine.dispose()
 
 
+def test_fraud_simulation_requires_admin_and_isolates_owners(autosave_client):
+    client, active_user, _ = autosave_client
+    url = "/api/drafts/fraud-simulation/1-rules"
+    body = {"payload": [{"name": "Test rule"}], "expected_revision": 0}
+    assert client.get(url).status_code == 403
+    assert client.put(url, json=body).status_code == 403
+    assert client.delete(url).status_code == 403
+
+    owner = CurrentUser(id=1, username="admin.one", role="admin")
+    active_user["value"] = owner
+    assert client.put(url, json=body).status_code == 200
+    active_user["value"] = CurrentUser(id=2, username="admin.two", role="admin")
+    assert client.get(url).status_code == 404
+    client.delete(url)
+    active_user["value"] = owner
+    assert client.get(url).json()["payload"] == body["payload"]
+    assert client.delete(url).status_code == 204
+
+
 def test_create_update_and_stale_revision_conflict(autosave_client):
     client, _active_user, _testing_session = autosave_client
     draft_url = "/api/drafts/loan-application/new"
