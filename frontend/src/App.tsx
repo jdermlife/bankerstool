@@ -115,7 +115,7 @@ const PermissionManagementPage = lazy(() => import('./pages/admin/PermissionMana
 const LoanRepository2 = lazy(() => import('./pages/admin/LoanRepository2'))
 const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHealthMultiProductPage'))
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
-const FraudManagementPage = lazy(() => import('./pages/admin/FraudManagementPage'))
+const FraudDashboard = lazy(() => import('./pages/admin/FraudDashboard'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
 const AboutFilscoreMobilePage = lazy(() => import('./pages/admin/AboutFilscoreMobilePage'))
 const OverallBankProfilePage = lazy(() => import('./pages/admin/OverallBankProfilePage'))
@@ -1936,7 +1936,7 @@ const isSignedIn = authReady && Boolean(currentUser)
               path="/fraud-management"
               element={
                 <ProtectedRoute roles={['admin']}>
-                  {currentUserId != null && <FraudManagementPage key={currentUserId} userId={String(currentUserId)} />}
+                  {currentUserId != null && <FraudDashboard key={currentUserId} userId={String(currentUserId)} />}
                 </ProtectedRoute>
               }
             />

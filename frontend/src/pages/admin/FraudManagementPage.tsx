@@ -1,20 +1,9 @@
-﻿import { useState, type FormEvent } from 'react'
+import { loadCases, type Case, type Status } from './fraudCases'
+import { useState, type FormEvent } from 'react'
 import { BarChart3, Inbox, ListChecks, PlusCircle, ShieldCheck } from 'lucide-react'
 import './FraudManagementPage.css'
 
 const statuses = ['Flagged', 'Blocked', 'Approved', 'False positive'] as const
-type Status = typeof statuses[number]
-type Case = {
-  id: string
-  customer: string
-  time: number
-  amount: number
-  merchant: string
-  score: number
-  flags: string[]
-  status: Status
-}
-
 const countries = ['United States', 'Canada', 'United Kingdom', 'Australia', 'Germany', 'France',
   'Japan', 'China', 'Russia', 'Brazil', 'Nigeria', 'Thailand', 'Philippines']
 const levels = ['High', 'Medium', 'Low']
@@ -44,18 +33,13 @@ function evaluate(data: FormData, cases: Case[]): Case {
     score: Math.min(score, 100), status: score > 70 ? 'Flagged' : 'Approved' }
 }
 
-export default function FraudManagementPage({ userId }: { userId: string }) {
+export default function FraudManagementPage({ userId, initialId = '' }: { userId: string; initialId?: string }) {
   const key = 'fraudguard.demo.' + userId
-  const [cases, setCases] = useState<Case[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) || '[]')
-      return Array.isArray(saved) ? saved : []
-    } catch { return [] }
-  })
+  const [cases, setCases] = useState(() => loadCases(userId))
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
   const [filter, setFilter] = useState('All')
-  const [selected, select] = useState('')
+  const [selected, select] = useState(initialId)
   const active = cases.find(c => c.id === selected)
   const visible = cases.filter(c => filter === 'All' || c.status === filter)
   const counts = levels.map(name => cases.filter(c => level(c) === name).length)
