@@ -16,7 +16,7 @@ const modules: Module[] = [
   ['Collections', 'Lending & recovery', Coins, []],
   ['Treasury', 'Operations', Vault, []],
   ['Customer Service', 'Customer experience', Headphones, ['chat-assistant', 'send-email']],
-  ['Finance & Accounting', 'Operations', Calculator, ['budget-expense-tracker', 'bill-reminder', 'reports-statements']],
+  ['Finance & Accounting', 'Operations', Calculator, ['finance', 'budget-expense-tracker', 'bill-reminder', 'reports-statements']],
 ]
 
 export function getSuiteMenus(pages: Page[]) {

@@ -115,6 +115,7 @@ const PermissionManagementPage = lazy(() => import('./pages/admin/PermissionMana
 const LoanRepository2 = lazy(() => import('./pages/admin/LoanRepository2'))
 const CreditHealthMultiProductPage = lazy(() => import('./pages/admin/CreditHealthMultiProductPage'))
 const CalculationPage = lazy(() => import('./pages/admin/CalculationPage'))
+const FinanceDashboard = lazy(() => import('./pages/dashboard/FinanceDashboard'))
 const FraudDashboard = lazy(() => import('./pages/admin/FraudDashboard'))
 const AmlKycScoringPage = lazy(() => import('./pages/admin/AmlKycScoringPage'))
 const AboutFilscoreMobilePage = lazy(() => import('./pages/admin/AboutFilscoreMobilePage'))
@@ -154,6 +155,7 @@ const menuLinks: MenuLink[] = [
   { id: 'corporate-profile', label: 'Corporate Profile' },
   { id: 'lending-scorecard', label: 'Credit Health Score' },
   { id: 'net-worth-positioning', label: 'Wealth Building Score' },
+  { id: 'finance', label: 'Finance Dashboard' },
   { id: 'budget-expense-tracker', label: 'Budget Tracker' },
   { id: 'loan-monitoring', label: 'Resource Optimizer' },
   { id: 'bill-reminder', label: 'Bill Manager' },
@@ -1566,6 +1568,14 @@ const isSignedIn = authReady && Boolean(currentUser)
               }
             />
 
+            <Route
+              path="/finance"
+              element={
+                <ProtectedRoute roles={['admin', SUBSCRIBER_ROLE, SUBSCRIBER_LENDER_ROLE, SUBSCRIBER_BORROWER_ROLE]}>
+                  <FinanceDashboard username={currentUser?.username ?? 'Account'} pages={suitePages} onLogout={handleTopbarLogout} />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/budget-expense-tracker"
               element={
